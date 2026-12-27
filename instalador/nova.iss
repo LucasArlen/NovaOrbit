@@ -1,5 +1,5 @@
 ﻿; A parte que copia os arquivos. A janela que a pessoa vê é a Janela.xaml; quem junta tudo é o build.ps1 -Instalador.
-#define Versao "1.0.0"
+#define Versao "1.0.1"
 [Setup]
 AppId={{7B0C6E52-3A0E-4C57-9C41-5E0D1E0A7F10}
 AppName=NovaLauncher

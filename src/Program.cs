@@ -202,7 +202,7 @@ public partial class Shell : Window
         }
         // Chamado de dentro de um jogo: ele continua aberto por baixo.
         if (Program.Args.Contains("--jogando")) Opened += async (_, _) => await Above();
-        _pad = new Pad(a => Dispatcher.UIThread.Post(() => { Unseen(); ByPad = true; Send(a); ByPad = false; }, DispatcherPriority.Input));
+        _pad = new Pad(a => Dispatcher.UIThread.Post(() => { Unseen(); ByPad = _padded = true; Send(a); ByPad = false; }, DispatcherPriority.Input));
         _pad.Mine = () => _away ? Pad.Faking : _quick is not { Open: true } && (Waiting || Win.FrontPid() == Environment.ProcessId);
         Pad.Changed = () => Dispatcher.UIThread.Post(() => Now?.Kick());
         _pad.Start();
@@ -301,21 +301,21 @@ public partial class Shell : Window
         await Load(last.Game);
         if (Waiting && !back) return;
         _orbit.Home(last.Game);
-        if (back) { Status = last.Seconds < 20 ? "" : "Você jogou " + View.Length(last.Seconds); Waiting = false; }
+        if (back) { Status = last.Seconds < 20 ? "" : "Você jogou " + View.Length(last.Seconds); Asks = []; Waiting = false; }
         if (last.Seconds < 20 && asked) Tell("Jogo fechado", 5);
-        else if (last.Seconds < 20) Tell(_console ? $"O jogo fechou logo depois de abrir.   {Keys.Name("A")} para tentar de novo" : "Fechou logo depois de abrir", 12);
+        else if (last.Seconds < 20) Tell("O jogo fechou logo depois de abrir", 12, last.Game);
         else Tell("Você jogou " + View.Length(last.Seconds), 7);
     }
 
     // O jogo se reiniciou sozinho: devolve a tela a ele, a não ser que a pessoa já esteja abrindo outra coisa.
     void Resumed() { if (!Waiting || _returning != null) Close(); }
 
-    async void Tell(string s, int seconds)
+    async void Tell(string s, int seconds, string retry = "")
     {
         int me = ++_toast;
-        Toast = s; Now.Kick();
+        Toast = s; Retry = retry; Now.Kick();
         await Task.Delay(seconds * 1000);
-        if (me == _toast) { Toast = ""; Now.Kick(); }
+        if (me == _toast) { Toast = Retry = ""; Now.Kick(); }
     }
 
     void Front() { if (Waiting || Updated()) return; if (WindowState == WindowState.Minimized) WindowState = _console ? WindowState.FullScreen : WindowState.Normal; Activate(); }
@@ -356,7 +356,7 @@ public partial class Shell : Window
     {
         if (Content is not View v) return;
         double k = _console ? Math.Clamp(Bounds.Height / 1080, 1, 2) : 1;
-        var c = !_seen || _waiting ? Pointer.None : Pointer.Get(View.Settled, RenderScaling * k, _spot is { } p && v.Over(p));
+        var c = !_seen || _waiting && Asks.Length == 0 ? Pointer.None : Pointer.Get(View.Settled, RenderScaling * k, _spot is { } p && v.Over(p));
         if (Cursor != c) Cursor = c;
     }
     public bool Console => _console;
@@ -389,7 +389,12 @@ public partial class Shell : Window
     // A música só existe com o Nova na frente e fora da espera de um jogo.
     public void Tune() => Music.Set((IsActive || _quick is { Open: true }) && !_waiting && (!_dev || Program.Args.Contains("--musica")) ? Store.All.Look.Music : 0);
     public string Status { get; private set; } = "";
-    public string Tip { get; private set; } = "";
+    public (string Key, string What)[] Tip { get; private set; } = [];
+    public (string Key, string What)[] Asks { get; private set; } = []; // o que se pode responder à mensagem
+    public string Retry { get; private set; } = ""; // o jogo que fechou logo, enquanto o aviso está na tela
+    public void Answer(string key) => Send(key == "A" ? Act.Play : Act.Back);
+    bool _padded; // o último comando veio do controle
+    public bool Typing => !_console && !_padded;
     int _try;
     // O brilho que percorre o anel durante a espera: 30 desenhos por segundo, e só com o Nova na frente.
     async void Shine()
@@ -415,12 +420,20 @@ public partial class Shell : Window
             return;
         }
         int me = ++_try;
-        _returning = null; _toast++; Toast = "";
+        _returning = null; _toast++; Toast = Retry = "";
         Sound.Play(Tone.Play);
         if (ByPad) Buzz(0x3800, 0x1800, 130);
         // A dica aparece só nas primeiras vezes.
-        Tip = "";
-        if (_console && Store.All.Tips < 5) { Tip = Store.All.Look.Quick switch { 1 => $"No jogo, {Keys.Guide.Replace("Botão", "o botão")} abre o menu rápido", 2 => $"No jogo, um toque em {Keys.Both} abre o menu rápido", 3 => $"No jogo, segure {Keys.Both} para fechar", _ => $"No jogo, {Keys.Guide.Replace("Botão", "o botão")} ou {Keys.Both} abre o menu rápido" }; Store.All.Tips++; Store.Save(); }
+        Tip = [];
+        if (_console && Store.All.Tips < 5)
+        {
+            Tip = Store.All.Look.Quick switch
+            {
+                1 => [("", "No jogo"), ("Guide", "Menu rápido")], 2 => [("", "No jogo"), ("View+Menu", "Menu rápido")],
+                3 => [("", "No jogo"), ("View+Menu", "Segurar para fechar")], _ => [("", "No jogo"), ("Guide", "ou"), ("View+Menu", "Menu rápido")]
+            };
+            Store.All.Tips++; Store.Save();
+        }
         Say("Abrindo", true);
         IntPtr self = TryGetPlatformHandle()?.Handle ?? 0;
         _hidden = false;
@@ -467,7 +480,7 @@ public partial class Shell : Window
                 Win.Focus(self);
                 await Load(g.Key);
                 _orbit.Home(g.Key);
-                Tell(_console ? $"O jogo fechou logo depois de abrir.   {Keys.Name("A")} para tentar de novo" : "Fechou logo depois de abrir", 12);
+                Tell("O jogo fechou logo depois de abrir", 12, g.Key);
                 return;
             }
             if (me != _try) break;
@@ -534,9 +547,9 @@ public partial class Shell : Window
                 Win.Bottom(self);
             }
             else if (!_hidden) Win.Raise(self);
-            if (_asking != 0 && watch.Between) Say($"O launcher do jogo está esperando você.   {Keys.Name("A")} para ver   ·   {Keys.Name("B")} para voltar", true);
-            else if (_asking != 0) Say($"Há uma janela esperando você.   {Keys.Name("A")} para ver   ·   {Keys.Name("B")} para voltar", true);
-            else if (t > 12) Say($"Preparando o jogo.   {Keys.Name("B")} para voltar", true);
+            if (_asking != 0 && watch.Between) Say("O launcher do jogo está esperando você", true, ("A", "Ver"), ("B", "Voltar"));
+            else if (_asking != 0) Say("Há uma janela esperando você", true, ("A", "Ver"), ("B", "Voltar"));
+            else if (t > 12) Say("Preparando o jogo", true, ("B", "Voltar"));
         }
         watch.Uncover();
         Store.Opening(g.Name, notes);
@@ -566,7 +579,7 @@ public partial class Shell : Window
         if (!IsActive) _pad.Active.Reset();
         Now.Kick();
     }
-    void Say(string s, bool waiting) { if (Status == s && Waiting == waiting) return; Status = s; Waiting = waiting; Now.Kick(); if (waiting) Shine(); }
+    void Say(string s, bool waiting, params (string, string)[] asks) { if (Status == s && Waiting == waiting) return; Status = s; Asks = asks; Waiting = waiting; Now.Kick(); if (waiting) Shine(); }
 
     // --- jogo aberto por baixo e menu rápido ---
     // O acompanhante de cada partida segura uma marca com o nome do jogo.
@@ -599,7 +612,7 @@ public partial class Shell : Window
         var game = Games.Find(g => g.Playing);
         _quick = new Quick(new Quick.Scene
         {
-            Screen = _away ? new Win.Area(-9000, -9000, (int)Width, (int)Height) : Win.ScreenOf(self), Silent = _away, Game = game?.Name, Art = (game ?? Now.Current) is { } on ? on.Hero ?? on.Big ?? on.Cover : null, Played = () => game != null ? "Aberto agora" : "", Accent = View.Chosen(true),
+            Typing = Typing, Console = _console, Screen = _away ? new Win.Area(-9000, -9000, (int)Width, (int)Height) : Win.ScreenOf(self), Silent = _away, Game = game?.Name, Art = (game ?? Now.Current) is { } on ? on.Hero ?? on.Big ?? on.Cover : null, Played = () => game != null ? "Aberto agora" : "", Accent = View.Chosen(true),
             Force = _asked >= 0 && Art.Now - _asked > 5, Sound = t => Dispatcher.UIThread.Post(() => Sound.Play(t)),
             Done = id => { if (id != "saiu" && !_away) Win.Focus(self); Dispatcher.UIThread.Post(() => Picked(id, game)); }
         });
@@ -733,6 +746,6 @@ public partial class Shell : Window
             _ => null
         };
         if (e.Key == Avalonia.Input.Key.Back) { Now.Typed("\b"); e.Handled = true; }
-        if (a is { } act) { Send(act); e.Handled = true; }
+        if (a is { } act) { _padded = false; Send(act); e.Handled = true; }
     }
 }

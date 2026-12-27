@@ -35,6 +35,8 @@ public partial class Shell
         }
         if (Program.After("--rapido") is { } pad)
         {
+            // Aperta até "Desligar": sem o ensaio e o controle de mentira ligados, não roda.
+            if (Environment.GetEnvironmentVariable("NOVA_ENSAIO") is null or "" || Environment.GetEnvironmentVariable("NOVA_CONTROLE") != pad) { File.WriteAllText(prefix + "rapido.txt", "faltam NOVA_ENSAIO e NOVA_CONTROLE"); Close(); return; }
             // O controle de mentira aperta cada botão de verdade no leitor da barra.
             const int A = 0x1000, B = 0x2000, L = 4, R = 8, U = 1, D = 2, H = 0x400, VM = 0x30;
             var o = new List<string>();
@@ -191,10 +193,18 @@ public partial class Shell
             for (int i = 1; i < 3; i++)
             {
                 Store.All.Look = new Look { Pad = i, Font = i == 1 ? 0 : 3 }; Now.Kick(); await Task.Delay(400);
-                Status = $"Há uma janela esperando você.   {Keys.Name("A")} para ver   ·   {Keys.Name("B")} para voltar"; Waiting = true; Now.Kick(); await Task.Delay(1500); await Shot("bo_msg" + i); Waiting = false; Now.Kick(); await Task.Delay(1200);
+                if (_console) Tip = [("", "No jogo"), ("Guide", "ou"), ("View+Menu", "Menu rápido")];
+                Say("Há uma janela esperando você", true, ("A", "Ver"), ("B", "Voltar")); await Task.Delay(1500); await Shot("bo_msg" + i); Say("Preparando o jogo", true, ("B", "Voltar")); await Task.Delay(400); await Shot("bo_pre" + i); File.AppendAllText(prefix + "bo.txt", $"{i} teclado={Typing} botao Voltar (clicavel/ainda espera): {Now.Asking}\n"); Tip = []; Waiting = false; Now.Kick(); await Task.Delay(1200);
                 Send(Act.Look); await Task.Delay(500); Send(Act.Next); Send(Act.Next); await Task.Delay(700); await Shot("bo_rap" + i); Send(Act.Next); Send(Act.Up); await Task.Delay(700); await Shot("bo_aj" + i); Send(Act.Back); await Task.Delay(500);
                 Swap(); await Task.Delay(700); await Shot("bo_bib" + i); Swap(); await Task.Delay(500);
-                Quick.Photo($"{prefix}bo_vol{i}.png", new Win.Area(0, 0, 1920, 1080), "Jogo", true, "", 2, null);
+                if (Now.Current is { } at) for (int k = 0; k < (_console ? 3 : 1); k++)
+                {
+                    if (_console) { Store.All.Look.Style = k; _orbit.Refresh(); }
+                    Tell("O jogo fechou logo depois de abrir", 12, at.Key); await Task.Delay(700); await Shot($"bo_fec{i}{k}");
+                }
+                Toast = Retry = "";
+                for (int k = 0; k < 2; k++) Quick.Photo($"{prefix}bo_vol{i}{k}.png", new Win.Area(0, 0, 1920, 1080), "Jogo", true, "", 2, null, typing: !_console, mute: k == 1);
+                Quick.Photo($"{prefix}bo_retro{i}.png", new Win.Area(0, 0, 1920, 1080), "Jogo", true, "", 2, null, wear: Skin.Retro, mute: false);
             }
             Store.All.Look = keep; Close(); return;
         }
@@ -280,7 +290,7 @@ public partial class Shell
             {
                 for (int i = 0; i < 3; i++) { Store.All.Look.Style = i; _orbit.Refresh(); await Shot("orb" + i); }
                 Store.All.Look.Style = 0; _orbit.Refresh(); Send(Act.Look); for (int i = 0; i < 11; i++) Send(Act.Down); await Shot("ajustes"); Send(Act.Back);
-                Waiting = true; Status = "Abrindo"; Tip = "No jogo, segure View + Menu para fechar"; Now.Kick(); await Task.Delay(1000); await Shot("abrindo"); Waiting = false; Tip = ""; Now.Kick(); await Task.Delay(1000);
+                Waiting = true; Status = "Abrindo"; Tip = [("", "No jogo"), ("View+Menu", "Segurar para fechar")]; Now.Kick(); await Task.Delay(1000); await Shot("abrindo"); Waiting = false; Tip = []; Now.Kick(); await Task.Delay(1000);
                 Swap();
             }
             await Shot("bib"); Send(Act.PageDown); await Shot("bib2"); Send(Act.PageUp); Send(Act.Menu); await Shot("opcoes"); Send(Act.Back); Send(Act.Search); await Shot("teclado"); Send(Act.Back);

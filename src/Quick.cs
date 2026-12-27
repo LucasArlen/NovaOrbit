@@ -16,6 +16,7 @@ public sealed unsafe class Quick
         public Func<string> Played = () => "";
         public bool InGame;                  // aberto por cima do jogo, e não do Nova
         public bool Console = true;
+        public bool Typing;                  // aberto pelo teclado: as dicas mostram as teclas
         public bool Force;                   // já se pediu para o jogo fechar e ele não fechou
         public SKColor Accent = new(0xF2, 0xB8, 0x4B);
         public Action<Tone>? Sound;
@@ -28,6 +29,7 @@ public sealed unsafe class Quick
     readonly Meter _meter = new();
     readonly Pad.Reader _pad = new();
     static Quick? _now;
+    bool _typing;
     IntPtr _self;
     int _at;
     string _mode = "";
@@ -46,7 +48,7 @@ public sealed unsafe class Quick
 
     public Quick(Scene s)
     {
-        _s = s;
+        _s = s; _typing = s.Typing;
         Fill("");
         new Thread(Loop) { IsBackground = true, Name = "menu rápido", Priority = ThreadPriority.Highest }.Start();
     }
@@ -345,18 +347,42 @@ public sealed unsafe class Quick
             {
                 "continuar" => "Voltar para o jogo", "nova" => "O jogo continua aberto", "encerrar" => "Pede confirmação antes", "energia" => "Suspender, reiniciar ou desligar",
                 "suspender" => "O PC dorme e volta de onde parou", "reiniciar" or "desligar" => "Pede confirmação antes",
-                "volume" => _volume is { } v ? v.Mute ? $"Mudo   ·   {Keys.Name("A")} para ligar o som" : $"Cima e baixo ajustam   ·   {Keys.Name("A")} deixa mudo" : "Nenhuma saída de som",
+                "volume" => _volume != null ? "" : "Nenhuma saída de som",
                 "voltar" => "Voltar ao menu", "" => "Voltar para o Nova", _ => ""
             };
             if (id == "desempenho" && Frozen) title = "Desempenho ao pausar";
-            if (id == "volume" && _volume is { } now) title = "Volume " + now.Level;
+            if (id == "volume" && _volume is { } now) title = now.Mute ? "Mudo" : "Volume " + now.Level;
             Write(title, 0, top, 22, Clear(_skin.Bare ? _skin.Accent : Ink, a), _bold, SKTextAlign.Center, 330);
+            if (id == "volume" && _volume is { } vol)
+            {
+                string ok = _typing ? "Enter" : Keys.Name("A");
+                if (vol.Mute) Hints(low, a, (ok, "Ligar o som")); else Hints(low, a, ("▲ ▼", "Ajustar"), (ok, "Deixar mudo"));
+                return;
+            }
             if (id != "desempenho") { Write(say, 0, low, size, Clear(Soft, a), align: SKTextAlign.Center, max: 440); return; }
             var all = _stats;
             if (all.Count == 0) { Write("Medindo", 0, low, size, Clear(Soft, a), align: SKTextAlign.Center); return; }
             using var f = new SKFont(_plain, size); using var b = new SKFont(_bold, size);
             float gap = 17, near = 5, total = all.Sum(s => (s.Name == "" ? 0 : f.MeasureText(s.Name) + near) + b.MeasureText(s.Value)) + gap * (all.Count - 1), at = -total / 2;
             foreach (var (n, v) in all) { if (n != "") at += Write(n, at, low, size, Clear(Soft, a)) + near; at += Write(v, at, low, size, Clear(Ink, a), _bold) + gap; }
+        }
+
+        // Os mesmos botões em pílula do resto do Nova.
+        void Hints(float y, double seen, params (string Key, string What)[] all)
+        {
+            const float size = 16, small = 13, tall = 25, near = 8, gap = 22;
+            using var f = new SKFont(_plain, size);
+            float Pill(string key) { using var b = new SKFont(Able(_bold, key), small); return Math.Max(tall, b.MeasureText(key) + 15); }
+            float at = -(all.Sum(h => Pill(h.Key) + near + f.MeasureText(h.What)) + gap * (all.Length - 1)) / 2;
+            foreach (var (key, what) in all)
+            {
+                float wide = Pill(key);
+                p.Color = _skin.Bare ? Clear(Skin.Night, seen * 0.85) : Clear(SKColors.White, seen * 0.15);
+                c.DrawRoundRect(SKRect.Create(at, y - 5.6f - tall / 2, wide, tall), tall / 2, tall / 2, p);
+                Write(key, at + wide / 2, y - 0.9f, small, Clear(Ink, seen), _bold, SKTextAlign.Center);
+                Write(what, at + wide + near, y, size, Clear(Soft, seen));
+                at += wide + near + f.MeasureText(what) + gap;
+            }
         }
 
         void Plate(SKRect r, double seen)
@@ -399,10 +425,10 @@ public sealed unsafe class Quick
     }
 
     // Para as provas: cada estado da barra num arquivo, sem abrir janela.
-    public static void Photo(string to, Win.Area screen, string? game, bool inGame, string mode, int at, string? art, double part = 1, bool force = false, int wear = Skin.Eclipse)
+    public static void Photo(string to, Win.Area screen, string? game, bool inGame, string mode, int at, string? art, double part = 1, bool force = false, int wear = Skin.Eclipse, bool typing = false, bool? mute = null)
     {
-        var q = new Quick(new Scene { Screen = screen, Game = game, InGame = inGame, Force = force, Art = art, Played = () => game != null ? "Jogando há 1h 20min" : "", Done = _ => { } }, true);
-        q._volume = Volume.Get();
+        var q = new Quick(new Scene { Screen = screen, Game = game, InGame = inGame, Force = force, Typing = typing, Art = art, Played = () => game != null ? "Jogando há 1h 20min" : "", Done = _ => { } }, true);
+        q._volume = mute is { } m ? (50, m) : Volume.Get();
         q._meter.Read(0); Thread.Sleep(300); q._stats = q._meter.Read(0); q._meter.Close();
         q.Dress(wear); q.LoadArt(); q.Fill(mode); q._turn = q._at = at; for (int i = 0; i < 400; i++) q.Move(0.02); q._in = q._fan = part;
         using var s = SKSurface.Create(new SKImageInfo(screen.W, q.High));
@@ -410,7 +436,7 @@ public sealed unsafe class Quick
         using var d = s.Snapshot().Encode(SKEncodedImageFormat.Png, 90);
         File.WriteAllBytes(to, d.ToArray());
     }
-    Quick(Scene s, bool _) { _s = s; Fill(""); }
+    Quick(Scene s, bool _) { _s = s; _typing = s.Typing; Fill(""); }
 
     // --- a janela ---
     void Loop()
@@ -454,7 +480,7 @@ public sealed unsafe class Quick
             while (true)
             {
                 while (PeekMessageW(out var m, 0, 0, 0, 1)) { TranslateMessage(ref m); DispatchMessageW(ref m); }
-                foreach (Act a in _pad.Read()) { if (_seen) { _seen = false; Pointer.SetCursor(0); } if (!_leave && !_shut) Do(a); }
+                foreach (Act a in _pad.Read()) { if (_seen) { _seen = false; Pointer.SetCursor(0); } if (!_leave && !_shut) { _typing = false; Do(a); } }
                 long now = System.Diagnostics.Stopwatch.GetTimestamp();
                 double dt = (now - last) / (double)System.Diagnostics.Stopwatch.Frequency;
                 if (was) { sum += dt; run++; worst = Math.Max(worst, dt); }
@@ -538,7 +564,7 @@ public sealed unsafe class Quick
             {
                 case 0x100: // tecla
                     Act? a = (int)w switch { 0x25 => Act.Left, 0x26 => Act.Up, 0x27 => Act.Right, 0x28 => Act.Down, 0x0D or 0x20 => Act.Play, 0x1B or 0x08 => Act.Back, _ => null };
-                    if (a is { } act) q.Do(act);
+                    if (a is { } act) { q._typing = true; q.Do(act); }
                     return 0;
                 case 0x201: // clique
                     float x = (short)(l & 0xFFFF), y = (short)(l >> 16 & 0xFFFF);

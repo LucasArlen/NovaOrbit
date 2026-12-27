@@ -127,7 +127,7 @@ public static class Keys
 {
     static int Kind => Store.All.Look.Pad switch { 1 => 0, 2 => Pad.Kind == 4 ? 4 : 5, _ => Pad.Kind };
     public const string Signs = "✕○□△☰⧉◄";
-    public static string Name(string key) => Kind == 0
+    public static string Name(string key) => key == "Guide" ? Guide : Kind == 0
         ? key switch { "Menu" => "☰", "View" => "⧉", _ => key }
         : key switch { "A" => "✕", "B" => "○", "X" => "□", "Y" => "△", "Menu" => "Options", "View" => Kind == 4 ? "Share" : "Create", _ => key.Replace("LB", "L1").Replace("RB", "R1").Replace("LT", "L2").Replace("RT", "R2") };
     public static string Guide => Kind == 0 ? "Botão Xbox" : "Botão PS";

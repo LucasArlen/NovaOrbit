@@ -311,13 +311,14 @@ public class Shelf : Panels
         if (g.Nova is { } n) where += $"   ·   {n.Fps:0} FPS na última partida, 1% low {n.Low1:0}";
         if (sets != "") where += "   ·   " + sets;
         c.DrawText(one, new Point(tx, my - 23 * s));
-        c.DrawText(Text(where, 14.5 * s, Soft, 400, room), new Point(tx, my + 3 * s));
+        if (Failed(g)) Answers(c, tx, my + 3 * s, 13 * s, Again, _links, ink: Ink);
+        else c.DrawText(Text(where, 14.5 * s, Soft, 400, room), new Point(tx, my + 3 * s));
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         Point p = e.GetPosition(this);
-        if (Launching || StyleClick(p)) return;
+        if (Reply(p) || Launching || StyleClick(p)) return;
         // O que está por cima foi desenhado por último.
         for (int i = _links.Count - 1; i >= 0; i--) if (_links[i].Box.Contains(p) && (!(_images || _sheet) || !Beside(p) || _rise > 0 && p.Y > _grid.Bottom)) { _links[i].Do(); return; }
         if (_rise > 0 && p.Y > _grid.Bottom) return;
@@ -330,7 +331,7 @@ public class Shelf : Panels
 
     public override bool Over(Point p)
     {
-        if (Launching) return false;
+        if (Launching) return Asked(p);
         if (Styling) return OverStyle(p);
         if (_links.Any(l => l.Box.Contains(p) && (!(_images || _sheet) || !Beside(p) || _rise > 0 && p.Y > _grid.Bottom))) return true;
         return !Paneled && !(_rise > 0 && p.Y > _grid.Bottom) && (_play.Contains(p) || _star.Contains(p) || _tabs.Any(t => t.Contains(p)) || At(p) != null);

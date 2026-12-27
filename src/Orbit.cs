@@ -11,6 +11,7 @@ public class Orbit : Panels
     int _sel, _style;
     double _pos, _enter = 1;
     readonly List<(Rect Box, int Offset)> _hits = [];
+    readonly List<(Rect Box, Action Do)> _again = [];
     Rect _play, _star;
 
     public Orbit() { Console = true; }
@@ -95,7 +96,7 @@ public class Orbit : Panels
 
     protected override void Draw(DrawingContext c, double w, double h)
     {
-        _links.Clear();
+        _links.Clear(); _again.Clear();
         Sky(c, w, h);
         DrawPanels(c, w, h, Unit);
     }
@@ -147,19 +148,23 @@ public class Orbit : Panels
                 case 0:
                     Title(c, g, new Rect(128 * u, 200 * u, 820 * u, 390 * u), 92 * u, false, low: true);
                     c.DrawText(Info(g, 32 * u), new Point(128 * u, 628 * u));
-                    if (Fps(g, 25 * u) is { } f0) c.DrawText(f0, new Point(128 * u, 676 * u));
+                    if (Failed(g)) Answers(c, 128 * u, 680 * u, 23 * u, Again, _again, ink: Ink);
+                    else if (Fps(g, 25 * u) is { } f0) c.DrawText(f0, new Point(128 * u, 676 * u));
                     Buttons(c, g, 128 * u, 752 * u, u);
                     break;
                 case 1:
                     Center(c, Info(g, 32 * u), w / 2, 1104 * u);
-                    if (Fps(g, 25 * u) is { } f1) Center(c, f1, w / 2, 1158 * u);
+                    if (Failed(g)) Answers(c, w / 2, 1160 * u, 23 * u, Again, _again, true, Ink);
+                    else if (Fps(g, 25 * u) is { } f1) Center(c, f1, w / 2, 1158 * u);
                     break;
                 default:
                     double x = m.X + r + 80 * u, room = Math.Max(300 * u, w - x - 120 * u);
                     double wide = Title(c, g, new Rect(x, 1085 * u, Math.Min(480 * u, room * 0.5), 170 * u), 48 * u, false);
                     var info = Info(g, 30 * u, room - wide - 60 * u);
-                    var f2 = Fps(g, 25 * u);
-                    double iy = 1170 * u - (info.Height + (f2 == null ? 0 : f2.Height + 8 * u)) / 2;
+                    bool failed = Failed(g);
+                    var f2 = failed ? null : Fps(g, 25 * u);
+                    double iy = 1170 * u - (info.Height + (failed ? 53 * u : f2 == null ? 0 : f2.Height + 8 * u)) / 2;
+                    if (failed) Answers(c, x + wide + 60 * u, iy + info.Height + 14 * u, 23 * u, Again, _again, ink: Ink);
                     c.DrawText(info, new Point(x + wide + 60 * u, iy));
                     if (f2 != null) c.DrawText(f2, new Point(x + wide + 60 * u, iy + info.Height + 8 * u));
                     break;
@@ -240,7 +245,7 @@ public class Orbit : Panels
     {
         Point p = e.GetPosition(this);
         double u = Bounds.Height / 1440;
-        if (Launching || StyleClick(p)) return;
+        if (Reply(p) || Launching || StyleClick(p)) return;
         if (Paneled)
         {
             for (int i = _links.Count - 1; i >= 0; i--) if (_links[i].Box.Contains(p)) { _links[i].Do(); return; }
@@ -249,18 +254,18 @@ public class Orbit : Panels
             return;
         }
         if (p.Y < 115 * u && p.X < 420 * u) { if (p.X > 215 * u) Shell.Swap(); return; }
-        if (_play.Contains(p)) { Launch(); return; }
+        if (_again.Any(a => a.Box.Contains(p)) || _play.Contains(p)) { Launch(); return; }
         if (_star.Contains(p)) { Do(Act.Favorite); return; }
         foreach (var (box, o) in _hits.AsEnumerable().Reverse())
             if (box.Contains(p)) { if (o == 0) Launch(); else Move(o); return; }
     }
     public override bool Over(Point p)
     {
-        if (Launching) return false;
+        if (Launching) return Asked(p);
         if (Styling) return OverStyle(p);
         if (Paneled) return _links.Any(l => l.Box.Contains(p));
         double u = Bounds.Height / 1440;
-        return p.Y < 115 * u && p.X > 215 * u && p.X < 420 * u || _play.Contains(p) || _star.Contains(p) || _hits.Any(h => h.Box.Contains(p));
+        return p.Y < 115 * u && p.X > 215 * u && p.X < 420 * u || _again.Any(a => a.Box.Contains(p)) || _play.Contains(p) || _star.Contains(p) || _hits.Any(h => h.Box.Contains(p));
     }
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e) { if (Styling) { StyleDo(e.Delta.Y > 0 ? Act.Previous : Act.Next); return; } if (_keys || _name != null) return; if (Paneled) Do(e.Delta.Y > 0 ? Act.Up : Act.Down); else Move(e.Delta.Y > 0 ? -1 : 1); }
 }

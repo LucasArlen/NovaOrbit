@@ -466,8 +466,10 @@ public abstract partial class View : Control
         using (c.PushOpacity(late))
         {
             Title(c, g, new Rect(w / 2 - 330 * u, 1000 * u, 660 * u, 190 * u), 56 * u, true);
-            Center(c, Text(Shell.Status, 27 * u, Soft), w / 2, 1232 * u);
-            if (Shell.Tip != "") Center(c, Text(Shell.Tip, 24 * u, Faint), w / 2, 1340 * u);
+            Center(c, Text(Shell.Status, 27 * u, Soft), w / 2, 1226 * u);
+            _asks.Clear();
+            Answers(c, w / 2, 1284 * u, 23 * u, Shell.Asks, _asks, true);
+            using (c.PushOpacity(0.75)) Answers(c, w / 2, 1358 * u, 21 * u, Shell.Tip, null, true);
         }
     }
 
@@ -527,19 +529,51 @@ public abstract partial class View : Control
         }
     }
 
-    protected double Hint(DrawingContext c, double x, double y, double s, string key, string what)
+    protected double Hint(DrawingContext c, double x, double y, double s, string key, string what, IBrush? ink = null)
     {
-        key = Keys.Name(key);
-        bool sign = key.Length == 1 && key[0] > 0x2000;
-        var k = Text(sign ? "" : key, s * 0.82, Ink, 600);
-        double pill = Math.Max(s * 1.7, k.Width + s * 0.9), tall = s * 1.7;
-        c.DrawRectangle(Pill, null, new Rect(x, y, pill, tall), tall / 2, tall / 2);
-        if (sign) Sign(c, key[0], new Point(x + pill / 2, y + tall / 2), s * 0.4);
-        else c.DrawText(k, new Point(x + (pill - k.Width) / 2, y + (tall - k.Height) / 2));
-        var t = Text(what, s, Soft);
-        c.DrawText(t, new Point(x + pill + s * 0.55, y + (tall - t.Height) / 2));
-        return x + pill + s * 0.55 + t.Width + s * 1.9;
+        double tall = s * 1.7;
+        // Botões que se apertam juntos ("View+Menu") ficam lado a lado. Sem botão, é só o texto.
+        foreach (string one in key.Split('+', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string name = Named(one);
+            bool sign = Signed(name);
+            double pill = PillWide(name, s);
+            c.DrawRectangle(Pill, null, new Rect(x, y, pill, tall), tall / 2, tall / 2);
+            if (sign) Sign(c, name[0], new Point(x + pill / 2, y + tall / 2), s * 0.4);
+            else { var k = Text(name, s * 0.82, Ink, 600); c.DrawText(k, new Point(x + (pill - k.Width) / 2, y + (tall - k.Height) / 2)); }
+            x += pill + s * 0.3;
+        }
+        if (key != "") x += s * 0.25;
+        var t = Text(what, s, ink ?? Soft);
+        c.DrawText(t, new Point(x, y + (tall - t.Height) / 2));
+        return x + t.Width + After(key, what, s);
     }
+    static bool Signed(string name) => name.Length == 1 && name[0] > 0x2000;
+    double PillWide(string name, double s) => Math.Max(s * 1.7, Signed(name) ? 0 : Text(name, s * 0.82, Ink, 600).Width + s * 0.9);
+    static double After(string key, string what, double s) => s * (key == "" || what == "ou" ? 0.9 : 1.9);
+    double HintWide(string key, string what, double s) => key.Split('+', StringSplitOptions.RemoveEmptyEntries).Sum(k => PillWide(Named(k), s) + s * 0.3) + (key != "" ? s * 0.25 : 0) + Text(what, s, Soft).Width + After(key, what, s);
+    // Quem está no teclado vê as teclas; no controle, os botões dele.
+    string Named(string key) => Shell.Typing && key is ("A" or "B") ? key == "A" ? "Enter" : "Esc" : Keys.Name(key);
+
+    // O que dá para responder a uma mensagem, com o mesmo desenho do rodapé. Também se clica.
+    protected void Answers(DrawingContext c, double x, double y, double s, (string Key, string What)[] all, List<(Rect Box, Action Do)>? links, bool center = false, IBrush? ink = null)
+    {
+        if (all.Length == 0) return;
+        if (center) x -= (all.Sum(a => HintWide(a.Key, a.What, s)) - After(all[^1].Key, all[^1].What, s)) / 2;
+        foreach (var (key, what) in all)
+        {
+            double to = Hint(c, x, y, s, key, what, ink);
+            links?.Add((new Rect(x - s * 0.3, y - s * 0.3, to - x - After(key, what, s) + s * 0.6, s * 2.3), () => Shell.Answer(key)));
+            x = to;
+        }
+    }
+    readonly List<(Rect Box, Action Do)> _asks = [];
+    public string Asking => string.Join(" ", _asks.Select(a => { bool on = Asked(a.Box.Center) && Over(a.Box.Center); a.Do(); return $"{on}/{Shell.Waiting}"; })); // para a prova
+    protected bool Asked(Point p) => Shell.Waiting && Shell.Asks.Length > 0 && _asks.Any(a => a.Box.Contains(p));
+    protected bool Reply(Point p) { if (!Asked(p)) return false; _asks.First(a => a.Box.Contains(p)).Do(); return true; }
+    // O jogo que fechou logo depois de abrir, enquanto o aviso está na tela.
+    protected static readonly (string, string)[] Again = [("A", "Tentar de novo")];
+    protected bool Failed(Game g) => Shell.Retry == g.Key && g.Installed && !g.Playing;
 
     public static string Length(int seconds) => seconds < 60 ? "menos de 1 min" : seconds < 3600 ? $"{seconds / 60} min" : seconds % 3600 < 60 ? $"{seconds / 3600}h" : $"{seconds / 3600}h {seconds % 3600 / 60}min";
 
