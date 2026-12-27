@@ -16,6 +16,7 @@ public class Look
     public bool Logo { get; set; } = true;
     public bool Hints { get; set; } = true;
     public bool Drift { get; set; }         // a arte se aproxima devagar por alguns segundos
+    public bool Sparks { get; set; } = true; // estrelas, órbitas e luas pequenas no céu dos Planetas
     public int Sound { get; set; } = 2;     // Desligados, Baixos, Médios, Altos
     public int Music { get; set; }          // Desligada, Baixa, Média, Alta
     public bool Rumble { get; set; } = true;
@@ -97,6 +98,7 @@ public abstract partial class View
                 all.Add(("Arte de fundo", Arts[Turn(k.Art, 0, 3)], d => k.Art = Turn(k.Art, d, 3)));
                 all.Add(("Qualidade das imagens", Sharps[Turn(k.Sharp, 0, 3)], d => { k.Sharp = Turn(k.Sharp, d, 3); Shell.Sharpen(); }));
                 all.Add(("Movimento da arte", k.Drift ? "Ligado" : "Desligado", _ => k.Drift = !k.Drift));
+                if (this is Orbit && k.Style == 1) all.Add(("Partículas", k.Sparks ? "Ligadas" : "Desligadas", _ => k.Sparks = !k.Sparks));
                 all.Add(("Lua ao abrir um jogo", Moons[Turn(k.Moon, 0, 4)], d => k.Moon = Turn(k.Moon, d, 4)));
                 return new("Imagens", "\uE91B", all);
             case 2:

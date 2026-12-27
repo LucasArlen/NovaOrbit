@@ -289,7 +289,14 @@ public partial class Shell
                         Store.All.Look = new Look { Style = v, Info = k }; Now.Refresh(); _orbit.Home(g.Key); await Task.Delay(1100);
                         await Shot($"v{v}{k}{i}");
                     }
-            Store.All.Look = keep; Close(); return;
+            // As partículas, ligadas e desligadas pelos próprios Ajustes.
+            Store.All.Look = new Look { Style = 1 }; Now.Refresh(); _orbit.Home(some[0]!.Key);
+            var said = new List<string>();
+            Send(Act.Look); await Task.Delay(500); Send(Act.Next); await Task.Delay(500); Send(Act.Down); Send(Act.Down); Send(Act.Down);
+            said.Add(Now.Told); await Shot("part_ajustes"); Send(Act.Right); said.Add(Now.Told); Send(Act.Back); await Task.Delay(900); await Shot("part_sem");
+            said.Add("gravado: " + !Store.All.Look.Sparks); Store.All.Look.Style = 0; Now.Refresh(); Send(Act.Look); await Task.Delay(400); said.Add("no Cinema: " + Now.Told); Send(Act.Back);
+            File.WriteAllLines(prefix + "part.txt", said);
+            Store.All.Look = keep; Store.Save(); Close(); return;
         }
         if (Program.Args.Contains("--ajustes"))
         {

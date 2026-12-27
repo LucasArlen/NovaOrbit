@@ -120,7 +120,7 @@ public class Orbit : Panels
         using (c.PushOpacity(Ease(_enter)))
         {
             var (m, r) = Ring(w, u);
-            if (_style == 1) { Sparks(c, w, h, u); Path(c, u, m); }
+            if (_style == 1 && Taste.Sparks) { Sparks(c, w, h, u); Path(c, u, m); }
             if (_style == 1) Glow(c, m, r, 0.26 * (1 - Math.Min(1, Closing * 5)));
             // No Palco a lua é uma luz atrás da capa: um halo suave e um fio de anel.
             if (_style == 2)
