@@ -15,6 +15,7 @@ public abstract partial class Panels : View
     protected virtual void Tab(int t) { }
     protected virtual void Reveal(bool top) { }
 
+    protected override bool Covered => base.Covered || Paneled;
     public bool Paneled => _keys || _name != null || _sheet || _images;
 
     protected bool Panes(double dt)

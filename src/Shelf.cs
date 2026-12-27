@@ -339,7 +339,8 @@ public partial class Shelf : Panels
             _links.Add((new Rect(lx - 8 * s, ly - 8 * s, t.Width + 16 * s, t.Height + 16 * s), act));
         }
 
-        if (foot > 0 && _rise < 1 && !_images)
+        if (foot > 0 && _rise < 1 && !_images && _tips > 0)
+        using (c.PushOpacity(_tips))
         {
             c.FillRectangle(Bottom, new Rect(0, h - 90 * s, w, 90 * s));
             double hx = pad, hy = h - 36 * s, f = 14.4 * s;

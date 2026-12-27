@@ -183,7 +183,8 @@ public class Orbit : Panels
         var clock = Text(DateTime.Now.ToString("HH:mm"), 32 * u, Ink);
         c.DrawText(clock, new Point(w - 96 * u - clock.Width, 56 * u));
         Battery(c, w - 96 * u - clock.Width - 34 * u, 56 * u + clock.Height / 2, 32 * u);
-        if (!Taste.Hints) return;
+        if (!Taste.Hints || _tips <= 0) return;
+        using var _t = c.PushOpacity(_tips);
         double hx = 96 * u, y = 1362 * u, f = 23 * u;
         if (Verb(g) is { } verb) hx = Hint(c, hx, y, f, "A", verb);
         hx = Hint(c, hx, y, f, "X", "Favoritar");

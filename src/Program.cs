@@ -222,13 +222,14 @@ public partial class Shell : Window
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
         Activated += (_, _) => { Tune(); Now.Check(); };
         Deactivated += (_, _) => Tune();
-        Activated += (_, _) => { if (!Updated()) { _pad.Active.Set(); Playing(); } };
+        Activated += (_, _) => { if (!Updated()) { _pad.Active.Set(); Playing(); if (Environment.TickCount64 - _read > 5000) Renew(false); } };
         Deactivated += (_, _) => { if (!Waiting || _hidden) _pad.Active.Reset(); };
         // O relógio da Órbita: um desenho por minuto, só com ela na tela.
         int minute = DateTime.Now.Minute;
         DispatcherTimer.Run(() =>
         {
             if (minute != DateTime.Now.Minute) { minute = DateTime.Now.Minute; if (Now == _orbit && WindowState != WindowState.Minimized) Now.Kick(); }
+            if (IsActive && Environment.TickCount64 - _read > 60_000) Renew(false);
             return true;
         }, TimeSpan.FromSeconds(2));
         KeyDown += Key;
@@ -328,9 +329,50 @@ public partial class Shell : Window
     void Front() { if (Waiting || Updated()) return; if (WindowState == WindowState.Minimized) WindowState = _console ? WindowState.FullScreen : WindowState.Normal; Activate(); }
 
     // Lê a biblioteca numa linha à parte: a janela não espera.
+    // Jogos instalados ou removidos com o Nova aberto. Sozinho, confere ao voltar para a janela e a cada minuto com ela na frente.
+    long _read = Environment.TickCount64;
+    bool _reading;
+    public async void Renew(bool asked)
+    {
+        if (_reading || !Ready || Waiting || _dev && !asked || !asked && (Open.Paneled || Now.Styling)) return;
+        _reading = true;
+        try
+        {
+            var was = Games;
+            var all = await Task.Run(Library.Load);
+            _read = Environment.TickCount64;
+            // Enquanto lia, um jogo pode ter sido aberto ou a lista já ter mudado: fica para a próxima.
+            if (Waiting || was != Games) return;
+            static string Mark(List<Game> l) => string.Join("\n", l.Select(g => $"{g.Key}|{g.Name}|{g.Installed}|{g.Minutes}|{g.LastPlayed}|{g.Hidden}"));
+            var had = was.Where(g => g.Installed).Select(g => g.Key).ToHashSet();
+            var fresh = all.Where(g => g.Installed && !had.Contains(g.Key)).ToList();
+            if (Mark(was) != Mark(all))
+            {
+                foreach (Game g in all) g.Playing = was.Exists(o => o.Playing && o.Key == g.Key);
+                Games = all;
+                _orbit.Refresh(); _shelf.Refresh();
+                Playing();
+                if (!_dev) _ = Fetch(all, fresh);
+            }
+            if (fresh.Count == 1) Tell(fresh[0].Name + " está pronto para jogar", 8);
+            else if (fresh.Count > 1) Tell(fresh.Count + " jogos novos na biblioteca", 8);
+            else if (asked) Tell("A biblioteca está em dia", 5);
+        }
+        catch (Exception e) { Store.Log("atualizar", e); }
+        finally { _reading = false; }
+    }
+    async Task Fetch(List<Game> all, List<Game> fresh)
+    {
+        void Arrived() => Dispatcher.UIThread.Post(() => { Open.Reshow(); Now.Kick(); });
+        if (await Task.Run(() => Covers.Fetch(all))) { Art.Forget(); Arrived(); }
+        if (fresh.Count == 0) return;
+        await Task.Run(async () => { if (Store.All.Look.Sharp > 0) await Covers.Sharp(fresh, Arrived); await Covers.Extras(fresh, Arrived); });
+    }
+
     async Task Load(string? select = null)
     {
         Games = await Task.Run(Library.Load);
+        _read = Environment.TickCount64;
         bool first = !Ready;
         Ready = true;
         _orbit.Refresh(); _shelf.Refresh();
@@ -463,7 +505,7 @@ public partial class Shell : Window
         if (!g.Installed)
         {
             if (g.Source is Manual) return;
-            try { g.Source.Install(g.Id); } catch (Exception e) { Store.Log("instalar", e); }
+            try { g.Source.Install(g.Id); Tell($"A instalação continua na {g.Source.Name}. O jogo aparece aqui quando ficar pronto", 9); } catch (Exception e) { Store.Log("instalar", e); }
             return;
         }
         int me = ++_try;
@@ -665,10 +707,18 @@ public partial class Shell : Window
         });
         Tune(); Now.Kick();
     }
+    public bool Disc => _quick is { Open: true, Leaving: false };
     void Picked(string id, Game? game)
     {
-        Tune();
+        Tune(); Now.Kick();
         if (id is "suspender" or "reiniciar" or "desligar") { Task.Run(() => { Agent.Free(); Power.Do(id); }); return; }
+        if (id == "modo")
+        {
+            Game? on = Now.Current;
+            Mode(!_console);
+            if (on != null) { if (_console) _orbit.Home(on.Key); else _shelf.Show(on); }
+            return;
+        }
         if (game == null) return;
         if (id == "continuar") Resume(game);
         else if (id is "encerrar" or "forcar" && Win.Main(game.Source.FoldersOf(game.Id)) is var w and not 0)
@@ -776,6 +826,7 @@ public partial class Shell : Window
             return;
         }
         if (a == Act.Quick) { OpenQuick(); return; }
+        if (a == Act.Renew) { Renew(true); return; }
         if (Now.Styling) Now.StyleDo(a);
         else if (a == Act.Look) { if (!Open.Busy) Now.Style(); }
         else if (a == Act.Mode) Mode(!_console);
@@ -794,7 +845,7 @@ public partial class Shell : Window
         {
             Avalonia.Input.Key.Left => Act.Left, Avalonia.Input.Key.Right => Act.Right, Avalonia.Input.Key.Up => Act.Up, Avalonia.Input.Key.Down => Act.Down,
             Avalonia.Input.Key.PageUp => Act.PageUp, Avalonia.Input.Key.PageDown => Act.PageDown,
-            Avalonia.Input.Key.Enter => Act.Play, Avalonia.Input.Key.F11 => Act.Mode, Avalonia.Input.Key.F2 => Act.Look, Avalonia.Input.Key.F1 => Act.Quick, Avalonia.Input.Key.D when ctrl => Act.Favorite, Avalonia.Input.Key.F when ctrl => _console ? Act.Search : Act.Find,
+            Avalonia.Input.Key.Enter => Act.Play, Avalonia.Input.Key.F11 => Act.Mode, Avalonia.Input.Key.F2 => Act.Look, Avalonia.Input.Key.F5 => Act.Renew, Avalonia.Input.Key.F1 => Act.Quick, Avalonia.Input.Key.D when ctrl => Act.Favorite, Avalonia.Input.Key.F when ctrl => _console ? Act.Search : Act.Find,
             Avalonia.Input.Key.Escape => Act.Back, Avalonia.Input.Key.Apps => Act.Menu,
             Avalonia.Input.Key.Tab => Now == _orbit ? Act.Next : e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? Act.Previous : Act.Next,
             _ => null

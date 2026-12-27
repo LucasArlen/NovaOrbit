@@ -10,7 +10,7 @@ using Avalonia.Threading;
 
 namespace NovaLauncher;
 
-public enum Act { Left, Right, Up, Down, Play, Back, Favorite, Previous, Next, Mode, Search, Menu, Look, PageUp, PageDown, Quick, Find, Home }
+public enum Act { Left, Right, Up, Down, Play, Back, Favorite, Previous, Next, Mode, Search, Menu, Look, PageUp, PageDown, Quick, Find, Home, Renew }
 
 // Conta os quadros de verdade, na hora em que são desenhados.
 class FrameProbe(Rect r) : ICustomDrawOperation
@@ -85,6 +85,10 @@ public abstract partial class View : Control
         double open = Styling ? 1 : 0;
         _slide = Toward(_slide, open, dt, 16);
         more |= _slide != open;
+        // As dicas do rodapé não valem com um disco aberto: saem de cena e voltam quando ele fecha.
+        double tips = Covered ? 0 : 1;
+        _tips = Toward(_tips, tips, dt, 18);
+        more |= _tips != tips;
         if (_whirl != 0) { _whirl = Toward(_whirl, 0, dt, 13); more = true; }
         double shut = Held ?? (Shell.Waiting ? 1 : 0);
         if (_shut != shut)
@@ -97,6 +101,9 @@ public abstract partial class View : Control
         if (more) top.RequestAnimationFrame(Tick); else { _running = false; _last = null; Shell.Rest(); }
     }
 
+    protected double _tips = 1;
+    protected virtual bool Covered => Styling || Shell.Disc;
+    public double Tips => _tips; // para a prova
     protected abstract bool Step(double dt);
     protected abstract void Draw(DrawingContext c, double w, double h);
     public abstract void Do(Act a);

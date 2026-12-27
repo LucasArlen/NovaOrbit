@@ -8,7 +8,7 @@ Todos os seus jogos num lugar só, feito para usar do sofá, com o controle. Esc
 
 - **Junta a biblioteca** da Steam, Epic Games, GOG, EA app, Ubisoft Connect, Xbox, emuladores (RPCS3 e shadPS4) e bibliotecas externas já instaladas no PC. O que faltar, você adiciona à mão.
 - **Abre e volta sem passar pela área de trabalho.** A capa vira um eclipse enquanto o jogo carrega; ao fechar, você cai de volta no Nova.
-- **Menu rápido dentro do jogo**, no botão Xbox (ou PS) ou apertando ⧉ e ☰ juntos: volume, desempenho, voltar para a Órbita, fechar o jogo ou suspender o PC. Ele não injeta nada no jogo.
+- **Menu rápido dentro do jogo**, no botão Xbox (ou PS) ou apertando ⧉ e ☰ juntos: volume, desempenho, voltar para a Órbita, fechar o jogo ou suspender o PC. Fora do jogo, também troca entre console e desktop. Ele não injeta nada no jogo.
 - **Três visuais** (Cinema, Planetas e Palco), cor de destaque, fontes, sons, música, capas, logos e fundos trocáveis. A pasta de cada jogo abre pelas Opções.
 - **Coleções, favoritos, busca e jogos ocultos.**
 - **Modo desktop**, em janela, para quem está no teclado e mouse.
@@ -51,7 +51,7 @@ Depois, abra **Ajustes → Nova → Recomendações**: o Nova confere o que pode
 
 A tela mostra os botões do controle em uso. Se ela errar, por exemplo com o DS4Windows, escolha em **Ajustes → Som e controle → Botões**.
 
-No teclado: setas, Enter, Esc, F1 (menu rápido), F2 (Ajustes), F11 (troca entre console e desktop) e Ctrl+F (pesquisar).
+No teclado: setas, Enter, Esc, F1 (menu rápido), F2 (Ajustes), F5 (atualizar a biblioteca), F11 (troca entre console e desktop) e Ctrl+F (pesquisar).
 
 No modo desktop: botão direito na capa abre as opções, arrastar a capa até uma aba a coloca na coleção, e o botão Home do controle leva à Órbita.
 
@@ -85,7 +85,7 @@ O programa sai na pasta `publicado`. Para gerar também o instalador, tenha o [I
 
 ## Combina com
 
-O [NovaHud](https://github.com/LucasArlen/NovaHud), overlay de desempenho. Com os dois no PC, o menu rápido veste o mesmo estilo do overlay.
+O [NovaHud](https://github.com/LucasArlen/NovaHud), overlay de desempenho. Com os dois no PC, o menu rápido usa as mesmas cores do overlay e, se você quiser, também o formato.
 
 ## Aviso
 

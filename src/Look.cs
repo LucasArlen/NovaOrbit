@@ -22,6 +22,8 @@ public class Look
     public bool Rumble { get; set; } = true;
     public int Quick { get; set; }          // menu rápido: Os dois, Home, View + Menu, Desligado
     public int Wear { get; set; }           // roupa do menu rápido: 0 igual ao NovaHud, ou Skin.Names
+    public bool Shaped { get; set; }        // as peças do disco com o formato do estilo, e não só as cores
+    public int Clear { get; set; }          // transparência do disco: Desligada, Leve, Média, Alta
     public int Font { get; set; }           // View.Fonts
     public int Pad { get; set; }            // nomes dos botões: Automático, Xbox, PlayStation
     public int Mouse { get; set; }          // Seta Nova, Mini eclipse, Do Windows
@@ -33,6 +35,7 @@ public class Look
 // Ajustes: abrem por cima da tela e tudo muda ao vivo atrás deles.
 public abstract partial class View
 {
+    static readonly string[] Clears = ["Desligada", "Leve", "Média", "Alta"];
     static readonly string[] Infos = ["Mínimas", "Essenciais", "Completas"];
     static readonly string[] Moons = ["Fases", "Órbitas", "Estrelas", "Parada"], Mice = ["Seta Nova", "Mini eclipse", "Do Windows"];
     static readonly string[] Visuals = ["Cinema", "Planetas", "Palco"], Arts = ["Viva", "Suave", "Escura"], Sizes = ["Pequenas", "Médias", "Grandes"], Sounds = ["Desligados", "Baixos", "Médios", "Altos"], Sharps = ["Leve", "Alta", "Máxima"], Pads = ["Automático", "Xbox", "PlayStation"], Musics = ["Desligada", "Baixa", "Média", "Alta"];
@@ -100,6 +103,7 @@ public abstract partial class View
                 all.Add(("Movimento da arte", k.Drift ? "Ligado" : "Desligado", _ => k.Drift = !k.Drift));
                 if (this is Orbit && k.Style == 1) all.Add(("Partículas", k.Sparks ? "Ligadas" : "Desligadas", _ => k.Sparks = !k.Sparks));
                 all.Add(("Lua ao abrir um jogo", Moons[Turn(k.Moon, 0, 4)], d => k.Moon = Turn(k.Moon, d, 4)));
+                if (SteamGrid.Key != null) all.Add(("", "Esquecer a chave do SteamGridDB", _ => SteamGrid.Keep(null)));
                 return new("Imagens", "\uE91B", all);
             case 2:
                 all.Add(("Abrir com", new[] { "Os dois", Keys.Guide, Keys.Both, "Desligado" }[Turn(k.Quick, 0, 4)], d => k.Quick = Turn(k.Quick, d, 4)));
@@ -108,6 +112,8 @@ public abstract partial class View
                     // Sem o NovaHud no PC, não há com o que combinar: a lista começa no Eclipse.
                     int from = Skin.HasHud ? 0 : 1, n = Skin.Names.Length - from, at = Math.Clamp(k.Wear, from, Skin.Names.Length - 1);
                     all.Add(("Estilo", Skin.Names[at], d => k.Wear = from + Turn(at - from, d, n)));
+                    if (at != Skin.Eclipse) all.Add(("Formato", k.Shaped ? "Do estilo" : "Disco", _ => k.Shaped = !k.Shaped));
+                    all.Add(("Transparência", Clears[Turn(k.Clear, 0, 4)], d => k.Clear = Turn(k.Clear, d, 4)));
                     all.Add(("Jogo com o menu aberto", k.Pause ? "Pausa" : "Continua", _ => k.Pause = !k.Pause));
                 }
                 return new("Menu rápido", "\uE7A1", all);
@@ -121,9 +127,9 @@ public abstract partial class View
             default:
                 all.Add(("Iniciar com o Windows", Startup.Names[Startup.Now], d => Startup.Set(Turn(Startup.Now, d, 3))));
                 all.Add(("", Shell.Console ? "Usar o modo desktop" : "Usar o modo console", _ => { Store.Save(); Shell.Mode(!Shell.Console); }));
+                all.Add(("", "Atualizar a biblioteca", _ => Shell.Renew(true)));
                 all.Add(("", Pending is var wait and > 0 ? $"Recomendações   ·   {wait} para ver" : "Recomendações", _ => { _reading = true; _tip = 0; }));
                 all.Add(("", "Voltar ao padrão", _ => Store.All.Look = new Look()));
-                if (SteamGrid.Key != null) all.Add(("", "Esquecer a chave do SteamGridDB", _ => SteamGrid.Keep(null)));
                 if (Console) all.Add(("", "Fechar o Nova", _ => { Store.Save(); Shell.Close(); }));
                 return new("Nova", "\uE713", all);
         }

@@ -41,6 +41,7 @@ public sealed unsafe class Quick
     long _born;
     readonly List<(SKRect Box, int Item)> _boxes = [];
     public bool Open { get; private set; } = true;
+    public bool Leaving => _leave || _told; // já se recolhendo
     // O que se move: a abertura, o leque, o giro, o medidor e a lua que cobre o jogo.
     double _in, _fan, _spin, _turn, _gauge = 1, _moon;
     volatile bool _shut;
@@ -78,6 +79,8 @@ public sealed unsafe class Quick
             _items.Add(new("volume", "\uE767", "Volume"));
             _items.Add(new("desempenho", "\uE9D9", "Desempenho"));
             if (_s.Game != null) _items.Add(new("encerrar", "\uE711", "Fechar jogo"));
+            // Só a partir do Nova: dentro do jogo não há janela para trocar.
+            if (!_s.InGame) _items.Add(_s.Console ? new("modo", "\uE7F4", "Modo desktop") : new("modo", "\uE7FC", "Modo console"));
             _items.Add(new("energia", "\uE7E8", "Energia"));
         }
         // Ao voltar, fica em quem abriu.
@@ -141,14 +144,18 @@ public sealed unsafe class Quick
     }
     static SKTypeface Usual(int weight) => SKFontManager.Default.MatchFamily("Segoe UI Variable Display", new SKFontStyle(weight, 5, SKFontStyleSlant.Upright)) ?? SKFontManager.Default.MatchFamily("Segoe UI", new SKFontStyle(weight, 5, SKFontStyleSlant.Upright)) ?? SKTypeface.Default;
     Skin _skin = Skin.Pick(Skin.Eclipse, new(0xF2, 0xB8, 0x4B), null);
-    SKColor Panel => _skin.Panel;
+    // Transparência: Desligada, Leve, Média, Alta. As opções ficam mais firmes que o fundo, para continuarem fáceis de achar.
+    static readonly double[] Solid = [1, 0.85, 0.68, 0.48];
+    int _clear;
+    SKColor Panel => _skin.Panel.WithAlpha((byte)(_skin.Panel.Alpha * Solid[_clear]));
     SKColor Slot => _skin.Slot;
     SKColor Line => _skin.Line;
     SKTypeface _plain = Face(400), _bold = Face(600);
     // O estilo é lido a cada vez que o menu abre: trocar o visual do NovaHud já vale na próxima.
-    void Dress(int wear)
+    void Dress(int wear, bool shaped, int clear)
     {
-        _skin = Skin.Pick(wear, _s.Accent, _s.Pid != 0 ? Path.GetFileNameWithoutExtension(Win.PathOf(_s.Pid)) : null);
+        _clear = Math.Clamp(clear, 0, 3);
+        _skin = Skin.Pick(wear, _s.Accent, _s.Pid != 0 ? Path.GetFileNameWithoutExtension(Win.PathOf(_s.Pid)) : null, shaped);
         if (_skin.Face(400) is { } a) { _plain.Dispose(); _plain = a; }
         if (_skin.Face(600) is { } b) { _bold.Dispose(); _bold = b; }
     }
@@ -225,6 +232,15 @@ public sealed unsafe class Quick
                 c.DrawText(s, x, y, align, f, p);
                 p.Style = SKPaintStyle.Fill;
             }
+            // Com o fundo aparecendo por trás, uma sombra mantém as letras legíveis, até sobre uma tela branca.
+            else if (_clear > 0 && color.Red + color.Green + color.Blue > 300)
+            {
+                using var dark = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, size * 0.16f);
+                p.Style = SKPaintStyle.StrokeAndFill; p.StrokeWidth = size * 0.12f; p.StrokeJoin = SKStrokeJoin.Round; p.MaskFilter = dark; p.Color = Clear(Skin.Night, color.Alpha / 255.0 * (0.4 + 0.18 * _clear));
+                c.DrawText(s, x, y, align, f, p);
+                p.Style = SKPaintStyle.Fill; p.MaskFilter = null;
+                if (color.WithAlpha(255) == Soft) color = new SKColor(0xD2, 0xD5, 0xD5, color.Alpha);
+            }
             p.Color = color;
             c.DrawText(s, x, y, align, f, p);
             return f.MeasureText(s);
@@ -238,17 +254,19 @@ public sealed unsafe class Quick
         if (!_skin.Bare) using (var body = _skin.Body())
         {
             p.Color = Panel; c.DrawPath(body, p);
-            if (_skin.Kind is Skin.Capsule or Skin.Nvidia or Skin.Amd)
+            if (_skin.Form is Skin.Capsule or Skin.Nvidia or Skin.Amd)
             {
-                p.Style = SKPaintStyle.Stroke; p.StrokeWidth = 1.5f; p.Color = Clear(_skin.Accent, _skin.Kind == Skin.Capsule ? 0.45 : 0.3);
+                p.Style = SKPaintStyle.Stroke; p.StrokeWidth = 1.5f; p.Color = Clear(_skin.Accent, _skin.Form == Skin.Capsule ? 0.45 : 0.3);
                 c.DrawPath(body, p);
-                if (_skin.Kind == Skin.Capsule) { p.StrokeWidth = 1; p.Color = Clear(_skin.Accent, 0.18); c.DrawCircle(0, 0, Dome - 7, p); }
+                if (_skin.Form == Skin.Capsule) { p.StrokeWidth = 1; p.Color = Clear(_skin.Accent, 0.18); c.DrawCircle(0, 0, Dome - 7, p); }
                 p.Style = SKPaintStyle.Fill;
             }
+            // No disco, um fio da cor do estilo em volta. Transparente, o do Nova também precisa dele para se soltar do fundo.
+            else if (_skin.Form == Skin.Eclipse && (_skin.Kind != Skin.Eclipse || _clear > 0)) { p.Style = SKPaintStyle.Stroke; p.StrokeWidth = 1.5f; p.Color = Clear(_skin.Accent, 0.45); c.DrawPath(body, p); p.Style = SKPaintStyle.Fill; }
             // A marca de cada caixa do HUD: a faixa verde do lado, o topo vermelho.
             p.Color = _skin.Accent;
-            if (_skin.Kind == Skin.Nvidia) using (var mark = Skin.Poly(-292, -262, -284, -270, -284, -150, -292, -142)) c.DrawPath(mark, p);
-            if (_skin.Kind == Skin.Amd) using (var mark = Skin.Poly(-130, -347, 130, -347, 120, -339, -120, -339)) c.DrawPath(mark, p);
+            if (_skin.Form == Skin.Nvidia) using (var mark = Skin.Poly(-292, -262, -284, -270, -284, -150, -292, -142)) c.DrawPath(mark, p);
+            if (_skin.Form == Skin.Amd) using (var mark = Skin.Poly(-130, -347, 130, -347, 120, -339, -120, -339)) c.DrawPath(mark, p);
         }
         if (!_skin.Bare)
         {
@@ -278,8 +296,8 @@ public sealed unsafe class Quick
             if (_moon > 0.001) { double far = Disc * 2.06 * (1 - _moon); p.Color = new SKColor(0x0B, 0x0C, 0x0D); c.DrawCircle((float)(far * 0.8), (float)(-far * 0.6), Disc + 1, p); }
             c.Restore();
 
-            if (_skin.Kind is Skin.Capsule or Skin.Nvidia or Skin.Amd) { _skin.Marks(c, p, Ring, _gauge, Clear); return; }
-            if (_skin.Kind is Skin.Classic or Skin.Retro)
+            if (_skin.Form is Skin.Capsule or Skin.Nvidia or Skin.Amd) { _skin.Marks(c, p, Ring, _gauge, Clear); return; }
+            if (_skin.Form is Skin.Classic or Skin.Retro)
             {
                 // Um traço só, como o gráfico do HUD.
                 p.Style = SKPaintStyle.Stroke;
@@ -326,7 +344,7 @@ public sealed unsafe class Quick
                 if (!_skin.Bare) using (var piece = _skin.Button(x, y, r))
                 {
                     p.Color = Clear(Slot, seen); c.DrawPath(piece, p);
-                    if (_skin.Kind == Skin.Capsule) { p.Style = SKPaintStyle.Stroke; p.StrokeWidth = 1; p.Color = Clear(_skin.Accent, 0.35 * seen); c.DrawPath(piece, p); p.Style = SKPaintStyle.Fill; }
+                    if (_skin.Form == Skin.Capsule) { p.Style = SKPaintStyle.Stroke; p.StrokeWidth = 1; p.Color = Clear(_skin.Accent, 0.35 * seen); c.DrawPath(piece, p); p.Style = SKPaintStyle.Fill; }
                     if (on > 0) { p.Color = Clear(_skin.Accent, on * seen); c.DrawPath(piece, p); }
                 }
                 string glyph = _items[i].Id == "volume" && _volume is { Mute: true } ? "\uE74F" : _items[i].Glyph;
@@ -345,7 +363,7 @@ public sealed unsafe class Quick
             else if (_mode is "reiniciar" or "desligar") (title, say) = (_mode == "reiniciar" ? "Reiniciar o PC?" : "Desligar o PC?", _s.Game != null ? "O jogo está aberto. O que não foi salvo se perde" : "Os programas abertos serão fechados");
             else say = id switch
             {
-                "continuar" => "Voltar para o jogo", "nova" => "O jogo continua aberto", "encerrar" => "Pede confirmação antes", "energia" => "Suspender, reiniciar ou desligar",
+                "continuar" => "Voltar para o jogo", "nova" => "O jogo continua aberto", "modo" => _s.Console ? "Numa janela, com mouse e teclado" : "Em tela cheia, com o controle", "encerrar" => "Pede confirmação antes", "energia" => "Suspender, reiniciar ou desligar",
                 "suspender" => "O PC dorme e volta de onde parou", "reiniciar" or "desligar" => "Pede confirmação antes",
                 "volume" => _volume != null ? "" : "Nenhuma saída de som",
                 "voltar" => "Voltar ao menu", "" => "Voltar para o Nova", _ => ""
@@ -389,12 +407,12 @@ public sealed unsafe class Quick
         {
             if (_skin.Bare) return;
             using var plate = _skin.Plate(r);
-            p.Color = Clear(Panel, seen * 0.94); c.DrawPath(plate, p);
-            if (_skin.Kind is Skin.Eclipse or Skin.Classic) return;
+            p.Color = Clear(Panel, seen * 0.94 * Solid[_clear]); c.DrawPath(plate, p);
+            if (_skin.Form is Skin.Eclipse or Skin.Classic) return;
             p.Style = SKPaintStyle.Stroke; p.StrokeWidth = 1.5f; p.Color = Clear(_skin.Accent, seen * 0.4); c.DrawPath(plate, p); p.Style = SKPaintStyle.Fill;
             p.Color = Clear(_skin.Accent, seen);
-            if (_skin.Kind == Skin.Nvidia) c.DrawRect(SKRect.Create(r.Left, r.Top + r.Height * 0.36f, r.Height * 0.07f, r.Height * 0.42f), p);
-            if (_skin.Kind == Skin.Amd) c.DrawRect(SKRect.Create(r.MidX - r.Width * 0.2f, r.Top, r.Width * 0.4f, r.Height * 0.06f), p);
+            if (_skin.Form == Skin.Nvidia) c.DrawRect(SKRect.Create(r.Left, r.Top + r.Height * 0.36f, r.Height * 0.07f, r.Height * 0.42f), p);
+            if (_skin.Form == Skin.Amd) c.DrawRect(SKRect.Create(r.MidX - r.Width * 0.2f, r.Top, r.Width * 0.4f, r.Height * 0.06f), p);
         }
 
         // O jogo de um lado, o controle e a hora do outro. O meio da tela é do eclipse.
@@ -425,12 +443,12 @@ public sealed unsafe class Quick
     }
 
     // Para as provas: cada estado da barra num arquivo, sem abrir janela.
-    public static void Photo(string to, Win.Area screen, string? game, bool inGame, string mode, int at, string? art, double part = 1, bool force = false, int wear = Skin.Eclipse, bool typing = false, bool? mute = null)
+    public static void Photo(string to, Win.Area screen, string? game, bool inGame, string mode, int at, string? art, double part = 1, bool force = false, int wear = Skin.Eclipse, bool typing = false, bool? mute = null, bool shaped = false, int clear = 0)
     {
         var q = new Quick(new Scene { Screen = screen, Game = game, InGame = inGame, Force = force, Typing = typing, Art = art, Played = () => game != null ? "Jogando há 1h 20min" : "", Done = _ => { } }, true);
         q._volume = mute is { } m ? (50, m) : Volume.Get();
         q._meter.Read(0); Thread.Sleep(300); q._stats = q._meter.Read(0); q._meter.Close();
-        q.Dress(wear); q.LoadArt(); q.Fill(mode); q._turn = q._at = at; for (int i = 0; i < 400; i++) q.Move(0.02); q._in = q._fan = part;
+        q.Dress(wear, shaped, clear); q.LoadArt(); q.Fill(mode); q._turn = q._at = at; for (int i = 0; i < 400; i++) q.Move(0.02); q._in = q._fan = part;
         using var s = SKSurface.Create(new SKImageInfo(screen.W, q.High));
         q.Paint(s.Canvas);
         using var d = s.Snapshot().Encode(SKEncodedImageFormat.Png, 90);
@@ -461,7 +479,7 @@ public sealed unsafe class Quick
             old = SelectObject(dc, bmp);
             using var s = SKSurface.Create(new SKImageInfo(w, h, SKColorType.Bgra8888, SKAlphaType.Premul), bits, w * 4);
 
-            Dress(Store.All.Look.Wear);
+            Dress(Store.All.Look.Wear, Store.All.Look.Shaped, Store.All.Look.Clear);
             _arrow = Pointer.Native(_s.Accent, _s.Screen.H / 1080.0, false); _lit = Pointer.Native(_s.Accent, _s.Screen.H / 1080.0, true);
             _born = Environment.TickCount64;
             // Primeiro o menu na tela. A arte chega um instante depois.

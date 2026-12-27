@@ -48,11 +48,22 @@ public partial class Shell
                 await Task.Delay(700); o.Add($"{what,-30} aberta={_quick is { Open: true }} {_quick?.State}");
             }
             async Task New(string what) { Send(Act.Quick); await Task.Delay(500); o.Add($"{what,-30} aberta={_quick is { Open: true }} {_quick?.State}"); }
-            await New("abre"); await Tap("volume, 2 para baixo", R, D, D); await Tap("mudo", A); await Tap("sobe tira o mudo", U); await Tap("desempenho", R); await Tap("da a volta", R, R, L, L, R);
+            await New("abre"); await Tap("volume, 2 para baixo", R, D, D); await Tap("mudo", A); await Tap("sobe tira o mudo", U); await Tap("desempenho", R); await Tap("da a volta", R, R, L, L, R, R);
             await Tap("energia", A); await Tap("reiniciar pede", R, R, A); await Tap("B volta", B); await Tap("B volta", B); await Tap("B fecha", B);
             await New("reabre"); await Tap("Home fecha", H); await New("reabre"); await Tap("View+Menu fecha", VM);
-            await New("reabre"); await Tap("suspender", R, R, R, A, R, A); await New("reabre"); await Tap("reiniciar, sim", R, R, R, A, R, R, A, R, A);
-            await New("reabre"); await Tap("desligar, sim", R, R, R, A, R, R, R, A, R, A); await New("reabre"); await Tap("desligar, desiste", R, R, R, A, R, R, R, A, A, B, B);
+            await New("reabre"); await Tap("suspender", L, A, R, A); await New("reabre"); await Tap("reiniciar, sim", L, A, R, R, A, R, A);
+            await New("reabre"); await Tap("desligar, sim", L, A, R, R, R, A, R, A); await New("reabre"); await Tap("desligar, desiste", L, A, R, R, R, A, A, B, B);
+            // As dicas do rodapé somem com cada disco e voltam depois, na Órbita e na Biblioteca.
+            for (int i = 0; i < 2; i++)
+            {
+                string of = i == 0 ? "Orbita" : "Biblioteca"; double full = Now.Tips;
+                Send(Act.Quick); await Task.Delay(700); double quick = Now.Tips; if (i == 0) await Shot("dicas"); await Tap("fecha", B); double back = Now.Tips;
+                Send(Act.Look); await Task.Delay(600); double look = Now.Tips; Send(Act.Back); await Task.Delay(600); Send(Act.Menu); await Task.Delay(600); double sheet = Now.Tips; Send(Act.Back); await Task.Delay(600);
+                o.Add($"dicas na {of}: antes={full} disco={quick} volta={back} ajustes={look} opcoes={sheet} fim={Now.Tips}"); Swap(); await Task.Delay(500);
+            }
+            // O botão de trocar de modo, ida e volta, no mesmo jogo.
+            string held = Now.Current?.Key ?? ""; await New("reabre"); await Tap("modo desktop", R, R, R); await Tap("vai para o desktop", A); o.Add($"console={_console} mesmo jogo={Now.Current?.Key == held}");
+            await New("reabre no desktop"); await Tap("vai para o console", R, R, R, A); o.Add($"console={_console} mesmo jogo={Now.Current?.Key == held}");
             Games[0].Playing = true; await New("com jogo"); await Tap("encerrar, desiste", R, R, R, A, A, B); Now.Kick(); await Shot("continuar"); Games[0].Playing = false;
             var me = Process.GetCurrentProcess(); await New("parada na tela"); var c0 = me.TotalProcessorTime; await Task.Delay(3000); me.Refresh(); o.Add($"barra aberta e parada: CPU {(me.TotalProcessorTime - c0).TotalMilliseconds / 30:0.0}%"); { int f0 = _quick!.Frames; me.Refresh(); var c1 = me.TotalProcessorTime; var w = Stopwatch.StartNew(); while (w.ElapsedMilliseconds < 3000) { Press(R); await Task.Delay(60); Press(0); await Task.Delay(60); } me.Refresh(); o.Add($"girando sem parar: {(_quick.Frames - f0) / w.Elapsed.TotalSeconds:0} quadros/s, CPU {(me.TotalProcessorTime - c1).TotalMilliseconds / w.ElapsedMilliseconds * 100:0}% de um nucleo"); } await Tap("fecha", B);
             for (int i = 0; i < 12; i++) { Send(Act.Quick); await Task.Delay(300); Press(1024); await Task.Delay(60); Press(0); await Task.Delay(260); }
@@ -166,7 +177,7 @@ public partial class Shell
             await Tap(Act.Menu); await Shot("op2"); await Tap(Act.Down, Act.Down, Act.Down, Act.Down, Act.Down, Act.Down); await Shot("op3");
             await Tap(Act.Play); await Task.Delay(1800); await Shot("op4"); await Tap(Act.Back);
             await Tap(Act.Menu, Act.Down, Act.Down, Act.Down, Act.Down, Act.Down, Act.Play); await Shot("op5"); await Tap(Act.Back, Act.Back);
-            await Tap(Act.Look); if (_console) await Tap(Act.Previous, Act.Down, Act.Down, Act.Play); else await Tap(Act.Previous, Act.Down, Act.Down, Act.Play);
+            await Tap(Act.Look); await Tap(Act.Previous, Act.Down, Act.Down, Act.Down, Act.Play);
             await Task.Delay(500);
             for (int i = 0; i < 5; i++) { told.Add(Now.Told); await Shot("re" + i); Asked = ""; Send(Act.Play); await Task.Delay(300); told.Add($"   A: abriria '{Asked}', pausa={Store.All.Look.Pause}"); if (i == 2) Send(Act.Play); Send(Act.Down); await Task.Delay(100); }
             Send(Act.Favorite); await Task.Delay(100); told.Add("X esconde: " + Now.Told); await Shot("re5");
@@ -266,7 +277,7 @@ public partial class Shell
         {
             Look keep = Store.All.Look; var sets = Store.All.Collections; Store.All.Collections = [];
             Games = Games.Where(g => g.Source is Steam && !g.Hidden && (g.Big ?? g.Hero) != null && g.Logo != null && g.Cover != null).Take(30).ToList();
-            for (int i = 0; i < Games.Count; i++) { var g = Games[i]; g.Minutes = 0; g.Nova = null; g.Favorite = false; g.LastPlayed = DateTimeOffset.UtcNow.AddDays(-i).ToUnixTimeSeconds(); }
+            for (int i = 0; i < Games.Count; i++) { var g = Games[i]; g.Minutes = 60 * (12 + i * 17 % 90); g.Lasted = 60 * (35 + i * 23 % 110); g.Nova = null; /* números de exemplo */ g.Favorite = false; g.LastPlayed = DateTimeOffset.UtcNow.AddDays(-i).ToUnixTimeSeconds(); }
             File.WriteAllLines(prefix + "jogos.txt", Games.Select(g => g.Name));
             for (int i = 0; i < 3; i++) { Store.All.Look = new Look { Style = i, Sharp = 2 }; _orbit.Refresh(); await Task.Delay(400); Now.Do(Act.Right); await Task.Delay(900); await Shot("orbita" + i); }
             Store.All.Look = new Look { Sharp = 2 }; _orbit.Refresh(); await Task.Delay(700);
@@ -276,6 +287,25 @@ public partial class Shell
             Store.All.Look = keep; Store.All.Collections = sets; Close(); return;
         }
         // Os Ajustes: cada grupo, a volta completa de cada opção e o clique do mouse.
+        // A biblioteca que se atualiza com o Nova aberto: um jogo surge, fica pronto e some.
+        if (Program.Args.Contains("--renova"))
+        {
+            var o = new List<string>(); string exe = prefix + "falso.exe"; File.Delete(exe);
+            async Task Ask(string what) { var t = Stopwatch.StartNew(); Send(Act.Renew); while (_reading && t.ElapsedMilliseconds < 8000) await Task.Delay(5); o.Add($"{what,-22} {t.ElapsedMilliseconds,5} ms jogos={Games.Count} instalados={Games.Count(g => g.Installed)} atual={Now.Current?.Name} aviso='{Toast}'"); await Task.Delay(300); }
+            var keep = Store.All.Manual.ToList(); Now.Do(Act.Right); Now.Do(Act.Right); await Task.Delay(500);
+            await Ask("nada mudou"); Store.All.Manual.Add(new ManualGame { Id = "renova", Name = "Jogo Novo", Exe = exe }); await Ask("baixando"); File.WriteAllText(exe, "x"); await Ask("ficou pronto"); await Shot("renova");
+            File.Delete(exe); await Ask("foi removido"); Store.All.Manual.Clear(); Store.All.Manual.AddRange(keep); await Ask("saiu da lista");
+            Swap(); await Task.Delay(500); Send(Act.Look); for (int i = 0; i < 4; i++) Send(Act.Next); await Task.Delay(600); o.Add(Now.Told); await Shot("renova2"); Send(Act.Back);
+            File.WriteAllLines(prefix + "renova.txt", o); Close(); return;
+        }
+        // O disco do menu rápido: cada estilo no disco, no formato próprio e em cada transparência.
+        if (Program.Args.Contains("--disco"))
+        {
+            var full = new Win.Area(0, 0, 1920, 1080); Game g = Games.Find(g => g.Installed && g.Hero != null)!; string? art = g.Hero;
+            for (int i = 1; i <= 6; i++) { Quick.Photo($"{prefix}cor{i}.png", full, null, false, "", 0, art, wear: i, mute: false); Quick.Photo($"{prefix}forma{i}.png", full, null, false, "", 3, art, wear: i, mute: false, shaped: true); }
+            for (int i = 0; i < 4; i++) { Quick.Photo($"{prefix}vidro{i}.png", full, "Um jogo", true, "", 2, art, wear: Skin.Capsule, mute: false, clear: i); Quick.Photo($"{prefix}nova{i}.png", full, null, false, "", 3, art, clear: i); }
+            Close(); return;
+        }
         // Os três visuais com cada quantidade de informações, e os jogos em que falta algum dado.
         if (Program.Args.Contains("--visuais"))
         {
