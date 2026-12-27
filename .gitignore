@@ -1,0 +1,11 @@
+bin/
+obj/
+publicado/
+pronto/
+prototipo/
+dados/
+*.exe
+*.dll
+*.pdb
+*.wav
+lancamento.md

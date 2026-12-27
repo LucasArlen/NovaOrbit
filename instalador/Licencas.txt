@@ -1,0 +1,11 @@
+﻿NovaLauncher usa estes projetos de código aberto:
+
+Avalonia UI            MIT           https://github.com/AvaloniaUI/Avalonia
+.NET                   MIT           https://github.com/dotnet/runtime
+SkiaSharp              MIT           https://github.com/mono/SkiaSharp
+Skia                   BSD 3-Clause  https://skia.org
+HarfBuzz / HarfBuzzSharp  MIT        https://github.com/harfbuzz/harfbuzz
+ANGLE                  BSD 3-Clause  https://chromium.googlesource.com/angle/angle
+
+Steam, Epic Games, GOG, EA, Ubisoft, Xbox, PlayStation e os nomes e imagens dos jogos pertencem aos seus donos.
+O NovaLauncher não tem vínculo com eles.
