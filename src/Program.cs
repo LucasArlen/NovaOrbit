@@ -200,6 +200,10 @@ public partial class Shell : Window
             if (Program.Args.Contains("--quieto")) { ShowActivated = false; WindowState = WindowState.Minimized; }
             Opened += (_, _) => Arrive();
         }
+        // Junto com o Windows, minimizado: só aparece quando chamado.
+        if (Program.Args.Contains("--inicio") && Program.Args.Contains("--quieto")) { ShowActivated = false; WindowState = WindowState.Minimized; }
+        // Quem volta da barra de tarefas no console volta em tela cheia.
+        PropertyChanged += (_, e) => { if (e.Property == WindowStateProperty && _console && !_away && WindowState == WindowState.Normal) WindowState = WindowState.FullScreen; };
         // Chamado de dentro de um jogo: ele continua aberto por baixo.
         if (Program.Args.Contains("--jogando")) Opened += async (_, _) => await Above();
         _pad = new Pad(a => Dispatcher.UIThread.Post(() => { Unseen(); ByPad = _padded = true; Send(a); ByPad = false; }, DispatcherPriority.Input));
@@ -704,12 +708,12 @@ public partial class Shell : Window
     {
         if (Waiting) { if (a == Act.Back) { Sound.Play(Tone.Back); Cancel(); } else if (a == Act.Play) Reveal(); return; }
         View view = Now;
-        string? on = view.Current?.Key;
+        string? on = view.Current?.Key, spot = _shelf.Spot;
         bool panel = view.Styling || ((Panels)view).Paneled, way = a is Act.Left or Act.Right or Act.Up or Act.Down or Act.PageUp or Act.PageDown;
         Obey(a);
         if (Waiting || Closed_) return;
         if (!way) { if (a == Act.Back) { if (panel || view != Now || on != Now.Current?.Key) Sound.Play(Tone.Back); } else if (a != Act.Play || panel) Sound.Play(Tone.Choose); }
-        else if (panel || on != view.Current?.Key) Sound.Play(Tone.Move);
+        else if (panel || on != view.Current?.Key || spot != _shelf.Spot) Sound.Play(Tone.Move);
         else if (view == _shelf && on != null)
         {
             // Fim da lista: um toque só, mesmo segurando a direção.

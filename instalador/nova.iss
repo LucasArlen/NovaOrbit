@@ -39,6 +39,10 @@ Source: "{#Saida}\NovaLauncher-Remover.exe"; DestDir: "{app}"; Flags: ignorevers
 Name: "{autoprograms}\NovaLauncher"; Filename: "{app}\NovaLauncher.exe"
 Name: "{autodesktop}\NovaLauncher"; Filename: "{app}\NovaLauncher.exe"; Tasks: mesa
 
+; Se a pessoa ligou "Iniciar com o Windows", o registro sai junto com o programa.
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "NovaLauncher"; Flags: dontcreatekey uninsdeletevalue
+
 [Run]
 Filename: "{app}\NovaLauncher.exe"; Description: "Abrir o NovaLauncher"; Flags: nowait postinstall skipifsilent
 

@@ -28,6 +28,7 @@ public abstract partial class View : Control
     protected static readonly Color Black = Color.Parse("#0B0C0D");
     protected static readonly IBrush Back = Solid("#0B0C0D"), Slot = Solid("#1C1F21"), Line = Solid("#25292B");
     protected static readonly IBrush Ink = Solid("#F3F2EE"), Soft = Solid("#A3A6A6"), Faint = Solid("#6C7071"), OnGold = Solid("#17130A");
+    protected static readonly IBrush Mist = Solid("#D2D3CF"); // texto de apoio por cima da arte
     protected static readonly IBrush Warn = Solid("#F0604D");
     protected static readonly IBrush Pill = new ImmutableSolidColorBrush(Color.FromArgb(38, 255, 255, 255));
     static readonly FontFamily Plain = new(Fonts[0].Family + ", Segoe UI Symbol");

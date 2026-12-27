@@ -165,7 +165,7 @@ public partial class Shell
             await Tap(Act.Menu); await Shot("op2"); await Tap(Act.Down, Act.Down, Act.Down, Act.Down, Act.Down, Act.Down); await Shot("op3");
             await Tap(Act.Play); await Task.Delay(1800); await Shot("op4"); await Tap(Act.Back);
             await Tap(Act.Menu, Act.Down, Act.Down, Act.Down, Act.Down, Act.Down, Act.Play); await Shot("op5"); await Tap(Act.Back, Act.Back);
-            await Tap(Act.Look); if (_console) await Tap(Act.Previous, Act.Down, Act.Play); else await Tap(Act.Previous, Act.Down, Act.Play);
+            await Tap(Act.Look); if (_console) await Tap(Act.Previous, Act.Down, Act.Down, Act.Play); else await Tap(Act.Previous, Act.Down, Act.Down, Act.Play);
             await Task.Delay(500);
             for (int i = 0; i < 5; i++) { told.Add(Now.Told); await Shot("re" + i); Asked = ""; Send(Act.Play); await Task.Delay(300); told.Add($"   A: abriria '{Asked}', pausa={Store.All.Look.Pause}"); if (i == 2) Send(Act.Play); Send(Act.Down); await Task.Delay(100); }
             Send(Act.Favorite); await Task.Delay(100); told.Add("X esconde: " + Now.Told); await Shot("re5");
@@ -186,6 +186,20 @@ public partial class Shell
                 Quick.Photo($"{prefix}fec{i}.png", new Win.Area(0, 0, 1920, 1080), "Hollow Knight: Silksong", true, "encerrar", 1, null);
             }
             Store.All.Look = keep; Close(); return;
+        }
+        // O topo do desktop com o controle, e o início com o Windows.
+        if (Program.Args.Contains("--topo"))
+        {
+            var o = new List<string>();
+            async Task Go(string what, params Act[] acts) { foreach (Act a in acts) { ByPad = _padded = true; Send(a); ByPad = false; await Task.Delay(60); } await Task.Delay(350); o.Add($"{what,-30} foco={_shelf.Spot,-5} painel={Open.Paneled} ajustes={Now.Styling} {_shelf.State}"); }
+            await Go("desce uma", Act.Down); await Go("sobe para a 1a linha", Act.Up); await Go("abas", Act.Up); await Shot("tp_abas"); await Go("Instalados", Act.Right, Act.Play); await Go("botoes do jogo", Act.Up); await Shot("tp_botoes");
+            await Go("jogo: ate as opcoes", Act.Right, Act.Right, Act.Right, Act.Right); await Go("abre opcoes", Act.Play); await Go("B fecha", Act.Back); await Go("favorita", Act.Left, Act.Play); await Go("desfaz", Act.Play);
+            await Go("barra", Act.Up); await Shot("tp_barra"); await Go("mais um para cima", Act.Up); await Go("Ajustes", Act.Right, Act.Right, Act.Right, Act.Play); await Go("ultimo grupo", Act.Previous); await Shot("tp_ajustes");
+            foreach (string s in new[] { "direita", "direita", "direita", "esquerda" }) { Send(s == "direita" ? Act.Right : Act.Left); o.Add($"iniciar: {s} = {Startup.Names[Startup.Now]} | {Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run", "NovaLauncher", null) ?? "nada"}"); }
+            Send(Act.Right); o.Add("no fim: " + Startup.Names[Startup.Now]); await Go("B", Act.Back); await Go("B solta o foco", Act.Back);
+            await Go("sobe de novo e pesquisa", Act.Up); for (int i = 0; i < 20; i++) Send(Act.Right); await Go("pesquisa", Act.Play); await Go("B", Act.Back);
+            await Go("sobe tudo", Act.Up, Act.Up, Act.Up); await Go("desce tudo", Act.Down, Act.Down, Act.Down); _shelf.Typed("zzz"); await Go("busca vazia, sobe", Act.Up); await Go("sobe", Act.Up); await Go("desce", Act.Down, Act.Down, Act.Down);
+            File.WriteAllLines(prefix + "topo.txt", o); Close(); return;
         }
         if (Program.Args.Contains("--botoes"))
         {

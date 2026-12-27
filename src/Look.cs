@@ -70,7 +70,7 @@ public abstract partial class View
     readonly List<(Rect Box, Action Do)> _options = [];
 
     public void Shutter() { Styling = _reading = false; _slide = 0; }
-    public void Style() { Styling = true; _reading = false; _option = 0; Check(); Kick(); }
+    public void Style() { Styling = true; _reading = false; _option = 0; Startup.Read(); Check(); Kick(); }
 
     // Os Ajustes em grupos curtos: cada um cabe inteiro no disco, sem rolagem.
     record Group(string Name, string Glyph, List<(string Label, string Value, Action<int> Change)> Rows);
@@ -114,6 +114,7 @@ public abstract partial class View
                 all.Add(("Botões", Pads[Turn(k.Pad, 0, 3)], d => k.Pad = Turn(k.Pad, d, 3)));
                 return new("Som e controle", "\uE767", all);
             default:
+                all.Add(("Iniciar com o Windows", Startup.Names[Startup.Now], d => Startup.Set(Turn(Startup.Now, d, 3))));
                 all.Add(("", Shell.Console ? "Usar o modo desktop" : "Usar o modo console", _ => { Store.Save(); Shell.Mode(!Shell.Console); }));
                 all.Add(("", Pending is var wait and > 0 ? $"Recomendações   ·   {wait} para ver" : "Recomendações", _ => { _reading = true; _tip = 0; }));
                 all.Add(("", "Voltar ao padrão", _ => Store.All.Look = new Look()));

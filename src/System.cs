@@ -56,6 +56,40 @@ public static unsafe class Volume
 }
 
 // Energia do PC. Desligar e reiniciar deixam os programas fecharem por conta própria, sem forçar.
+// Abrir junto com o Windows. Quem manda é o registro, porque o Gerenciador de Tarefas também mexe nele.
+public static class Startup
+{
+    const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run", Allowed = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", Name = "NovaLauncher";
+    public static readonly string[] Names = ["Desligado", "Aberto", "Minimizado"];
+    public static int Now { get; private set; }
+    public static void Read()
+    {
+        Now = 0;
+        try
+        {
+            using var run = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(Run);
+            using var allowed = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(Allowed);
+            // Ímpar no primeiro byte: a pessoa desligou no Gerenciador de Tarefas.
+            if (run?.GetValue(Name) is not string line || !line.Contains(Environment.ProcessPath!, StringComparison.OrdinalIgnoreCase) || allowed?.GetValue(Name) is byte[] { Length: > 0 } b && b[0] % 2 == 1) return;
+            Now = line.Contains("--quieto") ? 2 : 1;
+        }
+        catch (Exception e) { Store.Log("iniciar com o Windows", e); }
+    }
+    public static void Set(int mode)
+    {
+        try
+        {
+            using var run = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(Run);
+            using var allowed = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(Allowed, true);
+            if (mode == 0) run.DeleteValue(Name, false);
+            else run.SetValue(Name, $"\"{Environment.ProcessPath}\" --inicio" + (mode == 2 ? " --quieto" : ""));
+            allowed?.DeleteValue(Name, false);
+        }
+        catch (Exception e) { Store.Log("iniciar com o Windows", e); }
+        Read();
+    }
+}
+
 public static class Power
 {
     public static void Do(string what)

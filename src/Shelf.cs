@@ -39,6 +39,50 @@ public class Shelf : Panels
         Kick();
     }
     bool _reveal;
+
+    // No desktop, o topo também se alcança com o controle e as setas: a barra, os botões do jogo e as abas.
+    readonly List<(Rect Box, Action Do)>[] _head = [[], [], []];
+    (int Row, int At)? _up;
+    int _here; // a aba atual, entre as que estão à vista
+    public string Spot => _up is { } u ? $"{u.Row}:{u.At}" : "";
+    void Climb(int row)
+    {
+        while (row is >= 0 and < 3 && _head[row].Count == 0) row--;
+        if (row < 0) return;
+        // Das capas, sobe para a aba atual; entre as fileiras, para o que estiver mais perto.
+        if (_up is not { } u || u.At >= _head[u.Row].Count) { _up = (row, row == 2 ? Math.Min(_here, _head[2].Count - 1) : 0); Kick(); return; }
+        double x = _head[u.Row][u.At].Box.Center.X;
+        _up = (row, _head[row].Select((b, i) => (Math.Abs(b.Box.Center.X - x), i)).Min().i);
+        Kick();
+    }
+    bool Heading(Act a)
+    {
+        if (Console) { _up = null; return false; }
+        if (_up is not { } u)
+        {
+            if (a != Act.Up || _sel >= _cols || Launching) return false;
+            Climb(2);
+            return true;
+        }
+        var row = _head[u.Row];
+        switch (a)
+        {
+            case Act.Left: _up = (u.Row, Math.Max(0, u.At - 1)); break;
+            case Act.Right: _up = (u.Row, Math.Min(row.Count - 1, u.At + 1)); break;
+            case Act.Up: if (u.Row > 0) Climb(u.Row - 1); break;
+            case Act.Down:
+                int next = u.Row + 1;
+                while (next < 3 && _head[next].Count == 0) next++;
+                if (next < 3) Climb(next); else _up = null;
+                break;
+            case Act.Back: _up = null; break;
+            case Act.Play: if (u.At < row.Count) row[u.At].Do(); break;
+            case Act.Favorite or Act.Menu or Act.Search: return false;
+            default: _up = null; return false;
+        }
+        Kick();
+        return true;
+    }
     protected override void Reveal(bool top) { if (top) _target = 0; else _reveal = true; }
 
     // Um jogo saiu da lista: o seguinte fica no lugar dele, sem a tela pular para o começo.
@@ -66,7 +110,7 @@ public class Shelf : Panels
         if (_games.Count == 0 || Launching) return;
         _removing = null;
         if (_sheet) CloseSheet();
-        _sel = Math.Clamp(i, 0, _games.Count - 1);
+        _sel = Math.Clamp(i, 0, _games.Count - 1); _up = null;
         _reveal = true;
         Kick();
     }
@@ -75,7 +119,7 @@ public class Shelf : Panels
 
     public override void Do(Act a)
     {
-        if (Keys(a) || Pictures(a) || Sheet(a)) return;
+        if (Keys(a) || Pictures(a) || Sheet(a) || Heading(a)) return;
         switch (a)
         {
             case Act.Left: Pick(_sel - 1); break;
@@ -101,7 +145,7 @@ public class Shelf : Panels
     {
         if (Launching) return;
         if (Named(s)) return;
-        _typed = true;
+        _typed = true; _up = null;
         if (_sheet || _images) return;
         if (s == "\b") { if (_find == "") return; _find = _find[..^1]; } else _find += s;
         _sel = 0;
@@ -173,13 +217,14 @@ public class Shelf : Panels
                 if (i == _sel && Closing > 0) continue; // virou a lua da passagem
                 double up = _lift.GetValueOrDefault(i), grow = up * cw * 0.02;
                 var r = new Rect(pad + i % _cols * (cw + gap), first + i / _cols * _row, cw, ch).Inflate(grow);
-                if (up > 0) c.DrawRectangle(null, new Pen(Gold, 3 * s * up), r.Inflate(4 * s), 13 * s, 13 * s);
+                if (up > 0) using (c.PushOpacity(_up == null ? 1 : 0.35)) c.DrawRectangle(null, new Pen(Gold, 3 * s * up), r.Inflate(4 * s), 13 * s, 13 * s);
                 Cover(c, _games[i], r, 10 * s, _games[i].Installed ? 1 : 0.5 + up * 0.35);
             }
             if (_games.Count == 0) c.DrawText(Text(!Shell.Ready ? "" : _find != "" ? "Nada encontrado" : _tab == 2 ? "Nenhum favorito ainda" : _tab > 2 ? "Coleção vazia. Em Todos, escolha um jogo e abra Opções" : "Nada encontrado", 17 * s, Soft), new Point(pad, head + 20 * s));
         }
 
         _links.Clear();
+        foreach (var row in _head) row.Clear();
         double nav = 28 * s, right = w - pad;
         if (Console)
         {
@@ -195,7 +240,7 @@ public class Shelf : Panels
             foreach (var (text, act) in new (string, Action)[] { ("Ajustes", Style), ("Modo console", () => Shell.Mode(true)), ("Adicionar jogo", Shell.AddGame) })
             {
                 double tw = Text(text, 15 * s, Soft).Width;
-                Link(text, right - tw, 20 * s, 15 * s, act);
+                Link(text, right - tw, 20 * s, 15 * s, act); _head[0].Insert(0, _links[^1]);
                 right -= tw + 28 * s;
             }
         }
@@ -212,7 +257,7 @@ public class Shelf : Panels
         {
             c.DrawText(Text(empty.Name, 34 * s, Ink, 600, room * 0.5), new Point(pad, my - 22 * s));
             double ex = pad + Text(empty.Name, 34 * s, Ink, 600, room * 0.5).Width + 34 * s;
-            Round(c, "\uE712", new Point(ex + 23 * s, my), s, Ink, OpenSheet);
+            Round(c, "\uE712", new Point(ex + 23 * s, my), s, Ink, OpenSheet); _head[1].Add(_links[^1]);
         }
 
         // Abas: as três fixas e as coleções. Se não couberem, a fila anda para manter a atual à vista.
@@ -233,14 +278,30 @@ public class Shelf : Panels
                 c.DrawText(t, new Point(pad + x - slide, ty));
                 if (i == here && _find == "") c.DrawRectangle(Gold, null, new Rect(pad + x - slide, ty + 27 * s, t.Width, 3 * s), 1.5 * s, 1.5 * s);
                 _tabs.Add(new Rect(pad + x - slide - 8 * s, ty - 8 * s, t.Width + 16 * s, 42 * s).Intersect(new Rect(pad - 8 * s, 0, space, h)));
+                int to = i;
+                if (i == here) _here = _head[2].Count;
+                if (_tabs[i].Width > 0) _head[2].Add((_tabs[i], () => { Tab(to == 3 + Sets.Count ? Veiled : to); }));
                 x += t.Width + 30 * s;
             }
             if (!Console && x - slide < space) Link("+", pad + x - slide, ty - 2 * s, 19 * s, () => Ask("Nome da nova coleção", "", n => { Create(n, null); }));
+            if (!Console && x - slide < space) _head[2].Add(_links[^1]);
+        }
+        if (!Console && !Shell.Typing) _head[2].Add((new Rect(w - pad - find.Width - 8 * s, ty - 8 * s, find.Width + 16 * s, 42 * s), () => { _up = null; Do(Act.Search); }));
+        if (_up is { } spot)
+        {
+            if (Console || _head[spot.Row].Count == 0) _up = null;
+            else
+            {
+                if (spot.At >= _head[spot.Row].Count) _up = spot = (spot.Row, _head[spot.Row].Count - 1);
+                var ring = _head[spot.Row][spot.At].Box;
+                if (spot.Row == 1) ring = ring.Inflate(5 * s);
+                if (!Paneled && !Styling) c.DrawRectangle(null, new Pen(Gold, 2 * s), ring, ring.Height / 2, ring.Height / 2);
+            }
         }
 
         void Link(string text, double lx, double ly, double size, Action act)
         {
-            var t = Text(text, size, Soft);
+            var t = Text(text, size, Mist);
             c.DrawText(t, new Point(lx, ly));
             _links.Add((new Rect(lx - 8 * s, ly - 8 * s, t.Width + 16 * s, t.Height + 16 * s), act));
         }
@@ -300,7 +361,8 @@ public class Shelf : Panels
         var m = new Point(_play.Right + 37 * s, my);
         _star = new Rect(m.X - 23 * s, m.Y - 23 * s, 46 * s, 46 * s);
         Round(c, g.Favorite ? "\uE735" : "\uE734", m, s, g.Favorite ? Gold : Ink, () => Do(Act.Favorite));
-        if (!Console) { m += new Vector(58 * s, 0); Round(c, "\uE712", m, s, Ink, OpenSheet); }
+        _head[1].AddRange([(_play, Launch), (_star, () => Do(Act.Favorite))]);
+        if (!Console) { m += new Vector(58 * s, 0); Round(c, "\uE712", m, s, Ink, OpenSheet); _head[1].Add(_links[^1]); }
         double tx = m.X + 45 * s, room = right - tx;
         if (room < 80 * s) return;
         var inside = Sets.Where(k => k.Games.Contains(g.Key)).Select(k => k.Name).ToList();
@@ -312,12 +374,13 @@ public class Shelf : Panels
         if (sets != "") where += "   ·   " + sets;
         c.DrawText(one, new Point(tx, my - 23 * s));
         if (Failed(g)) Answers(c, tx, my + 3 * s, 13 * s, Again, _links, ink: Ink);
-        else c.DrawText(Text(where, 14.5 * s, Soft, 400, room), new Point(tx, my + 3 * s));
+        else c.DrawText(Text(where, 14.5 * s, Mist, 400, room), new Point(tx, my + 3 * s));
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         Point p = e.GetPosition(this);
+        _up = null; Kick();
         if (Reply(p) || Launching || StyleClick(p)) return;
         // O que está por cima foi desenhado por último.
         for (int i = _links.Count - 1; i >= 0; i--) if (_links[i].Box.Contains(p) && (!(_images || _sheet) || !Beside(p) || _rise > 0 && p.Y > _grid.Bottom)) { _links[i].Do(); return; }
