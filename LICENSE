@@ -1,21 +1,27 @@
-MIT License
+Licença de uso do Nova Orbit
+Copyright (c) 2026 LucasArlen. Todos os direitos reservados.
 
-Copyright (c) 2026 LucasArlen
+1. Você pode baixar, instalar e usar o Nova Orbit de graça, em quantos
+   computadores quiser.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. Sem autorização por escrito do autor, você não pode:
+   a) vender, alugar ou cobrar pelo Nova Orbit;
+   b) distribuir cópias dele, modificadas ou não. Para indicar a alguém,
+      compartilhe o endereço da página oficial;
+   c) modificar o programa ou criar outro a partir dele;
+   d) usar o nome, o ícone ou o visual do Nova para se passar por ele.
+   Continua permitido o que a lei garantir mesmo sem autorização.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+3. O Nova Orbit usa projetos de código aberto. Cada um segue a própria
+   licença, reunidas no arquivo Licencas.txt, e nada aqui limita os direitos
+   que elas dão.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+4. Fotos e vídeos do Nova Orbit em uso podem ser publicados à vontade,
+   inclusive em canais com anúncios.
+
+5. O programa é oferecido como está, sem garantia. Até onde a lei permitir, o
+   autor não responde por danos causados pelo uso.
+
+6. A versão 1.0.0 e o código publicado antes desta licença, com o nome
+   NovaLauncher, continuam sob a MIT. Esta licença vale a partir da versão
+   1.1.0.
