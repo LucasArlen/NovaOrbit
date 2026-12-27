@@ -92,7 +92,7 @@ public class Orbit : Panels
     };
     protected override (Point M, double R) Origin => Ring(Bounds.Width, Bounds.Height / 1440);
 
-    static readonly IBrush Side = Fade(true, (0, 0.93), (0.27, 0.6), (0.58, 0)), Floor = Fade(false, (0, 0.62), (0.17, 0), (0.42, 0), (0.7, 0.8), (0.86, 1)), Dusk = Fade(false, (0, 0.62), (0.4, 0.52), (1, 0.94));
+    static readonly IBrush Side = Fade(true, (0, 0.93), (0.27, 0.6), (0.58, 0)), Floor = Fade(false, (0, 0.62), (0.17, 0), (0.42, 0), (0.7, 0.8), (0.86, 1)), Dusk = Fade(false, (0, 0.62), (0.4, 0.52), (1, 0.94)), Night = Fade(false, (0, 0.88), (0.4, 0.8), (1, 0.97));
 
     protected override void Draw(DrawingContext c, double w, double h)
     {
@@ -112,7 +112,7 @@ public class Orbit : Panels
             c.FillRectangle(Side, all);
             c.FillRectangle(Floor, all);
         }
-        else { Backdrop(c, all); c.FillRectangle(Dusk, all); }
+        else { Backdrop(c, all); c.FillRectangle(_style == 1 ? Night : Dusk, all); }
         if (Dim[Math.Clamp(Taste.Art, 0, 2)] is > 0 and var dim) using (c.PushOpacity(dim)) c.FillRectangle(Back, all);
         if (_games.Count == 0) { Center(c, Text(Shell.Ready ? "Nenhum jogo encontrado. No modo desktop dá para adicionar" : "", 34 * u, Soft), w / 2, h / 2); return; }
 
@@ -120,6 +120,7 @@ public class Orbit : Panels
         using (c.PushOpacity(Ease(_enter)))
         {
             var (m, r) = Ring(w, u);
+            if (_style == 1) { Sparks(c, w, h, u); Path(c, u, m); }
             if (_style == 1) Glow(c, m, r, 0.26 * (1 - Math.Min(1, Closing * 5)));
             // No Palco a lua é uma luz atrás da capa: um halo suave e um fio de anel.
             if (_style == 2)
@@ -147,22 +148,28 @@ public class Orbit : Panels
             {
                 case 0:
                     Title(c, g, new Rect(128 * u, 200 * u, 820 * u, 390 * u), 92 * u, false, low: true);
-                    c.DrawText(Info(g, 32 * u), new Point(128 * u, 628 * u));
+                    c.DrawText(Info(g, 32 * u, 1100 * u, Taste.Info > 0), new Point(128 * u, 628 * u));
                     if (Failed(g)) Answers(c, 128 * u, 680 * u, 23 * u, Again, _again, ink: Ink);
-                    else if (Fps(g, 25 * u) is { } f0) c.DrawText(f0, new Point(128 * u, 676 * u));
+                    else if (Taste.Info == 2) c.DrawText(More(g, 25 * u, 1100 * u, false), new Point(128 * u, 684 * u));
                     Buttons(c, g, 128 * u, 752 * u, u);
                     break;
                 case 1:
-                    Center(c, Info(g, 32 * u), w / 2, 1104 * u);
-                    if (Failed(g)) Answers(c, w / 2, 1160 * u, 23 * u, Again, _again, true, Ink);
-                    else if (Fps(g, 25 * u) is { } f1) Center(c, f1, w / 2, 1158 * u);
+                    if (Rich(g)) Facts(c, g, w / 2, 1100 * u, u, w - 240 * u, true);
+                    else
+                    {
+                        Center(c, Info(g, 32 * u), w / 2, 1104 * u);
+                        if (Failed(g)) Answers(c, w / 2, 1160 * u, 23 * u, Again, _again, true, Ink);
+                        else if (Taste.Info == 2 && Shell.Toast == "") Center(c, More(g, 25 * u, w - 240 * u, false), w / 2, 1160 * u);
+                    }
                     break;
                 default:
                     double x = m.X + r + 80 * u, room = Math.Max(300 * u, w - x - 120 * u);
-                    double wide = Title(c, g, new Rect(x, 1085 * u, Math.Min(480 * u, room * 0.5), 170 * u), 48 * u, false);
+                    if (Rich(g)) { Facts(c, g, x + 8 * u, 1096 * u, u, room, false); break; }
+                    // O nome repetiria o que a capa já mostra: só fica nas informações mínimas.
+                    double wide = Taste.Info > 0 ? -52 * u : Title(c, g, new Rect(x, 1085 * u, Math.Min(480 * u, room * 0.5), 170 * u), 48 * u, false);
                     var info = Info(g, 30 * u, room - wide - 60 * u);
                     bool failed = Failed(g);
-                    var f2 = failed ? null : Fps(g, 25 * u);
+                    var f2 = failed || Taste.Info < 2 || Shell.Toast != "" ? null : More(g, 25 * u, room, false);
                     double iy = 1170 * u - (info.Height + (failed ? 53 * u : f2 == null ? 0 : f2.Height + 8 * u)) / 2;
                     if (failed) Answers(c, x + wide + 60 * u, iy + info.Height + 14 * u, 23 * u, Again, _again, ink: Ink);
                     c.DrawText(info, new Point(x + wide + 60 * u, iy));
@@ -186,9 +193,72 @@ public class Orbit : Panels
         Hint(c, hx, y, f, "View", "Ajustes");
     }
 
-    FormattedText Info(Game g, double size, double max = 0) => Shell.Toast != "" ? Text(Shell.Toast, size, Ink, 400, max)
-        : Text(string.Join("   ·   ", new[] { g.Favorite ? "Favorito" : "", Played(g), Hours(g), g.Installed ? "" : "Não instalado" }.Where(s => s != "")), size, Soft, 400, max);
-    FormattedText? Fps(Game g, double size) => g.Nova is not { } s ? null : Text($"Última partida: {s.Fps:0} FPS   ·   1% low {s.Low1:0}   ·   {(s.Stutters == 1 ? "1 travada" : s.Stutters + " travadas")}", size, Soft);
+    // --- a história com o jogo ---
+    static string Lasted(Game g) => g.Lasted < 60 ? "" : g.Lasted < 3600 ? $"{g.Lasted / 60} min" : g.Lasted % 3600 < 60 ? $"{g.Lasted / 3600} h" : $"{g.Lasted / 3600} h {g.Lasted % 3600 / 60:00}";
+    // O dado que falta não aparece, e os outros se juntam.
+    static List<(string What, string Name)> Story(Game g)
+    {
+        var all = new List<(string, string)>();
+        if (Hours(g) is { Length: > 0 } hours) all.Add((hours, "no total"));
+        if (g.LastPlayed > 0) { string s = Played(g)["Jogado ".Length..]; all.Add((char.ToUpper(s[0]) + s[1..], "última vez")); }
+        if (Lasted(g) is { Length: > 0 } last) all.Add((last, "última partida"));
+        return all;
+    }
+    bool Rich(Game g) => Taste.Info > 0 && Shell.Toast == "" && !Failed(g) && Story(g).Count > 1;
+    static string State(Game g) => string.Join("   ·   ", new[] { g.Favorite ? "Favorito" : "", g.Installed ? "" : "Não instalado" }.Where(s => s != ""));
+    FormattedText More(Game g, double size, double max, bool state)
+    {
+        var sets = Store.All.Collections.Where(s => s.Games.Contains(g.Key)).Select(s => s.Name).ToList();
+        return Text(string.Join("   ·   ", new[] { state ? State(g) : "", g.Source.Name, sets.Count == 0 ? "" : sets.Count < 3 ? string.Join(" e ", sets) : $"{sets[0]} e mais {sets.Count - 1}",
+            g.Nova is { } n ? $"{n.Fps:0} FPS, 1% low {n.Low1:0}" : "" }.Where(s => s != "")), size, Soft, 400, max);
+    }
+    void Facts(DrawingContext c, Game g, double x, double y, double u, double room, bool middle)
+    {
+        var all = Story(g).Select(f => (What: Text(f.What, 46 * u, Ink, 600), Name: Text(f.Name, 24 * u, Soft))).ToList();
+        double gap = 84 * u, col = all.Max(f => Math.Max(f.What.Width, f.Name.Width));
+        // No centro, colunas iguais, para o meio ficar mesmo sob o planeta.
+        double at = middle ? x - (col * all.Count + gap * (all.Count - 1)) / 2 : x;
+        foreach (var (what, name) in all)
+        {
+            double wide = middle ? col : Math.Max(what.Width, name.Width);
+            c.DrawText(what, new Point(middle ? at + (wide - what.Width) / 2 : at, y));
+            c.DrawText(name, new Point(middle ? at + (wide - name.Width) / 2 : at, y + 62 * u));
+            at += wide + gap;
+        }
+        var more = Taste.Info == 2 ? More(g, 25 * u, room, true) : State(g) is { Length: > 0 } state ? Text(state, 25 * u, Soft) : null;
+        if (more != null) c.DrawText(more, new Point(middle ? x - more.Width / 2 : x, y + 124 * u));
+    }
+
+    // --- o céu dos Planetas ---
+    // Estrelas poucas e quietas, que só andam um pouco quando se troca de jogo.
+    void Sparks(DrawingContext c, double w, double h, double u)
+    {
+        for (int i = 0; i < 90; i++)
+        {
+            double far = 0.35 + i % 4 * 0.22, x = (i * 0.61803 + 0.13 - _pos * 0.006 * far) % 1, y = (i * 0.7548 + 0.31) % 1;
+            if (x < 0) x++;
+            double s = (1.2 + i % 4 * 0.5) * u;
+            using (c.PushOpacity((0.26 + i % 5 * 0.11) * (1 - y * 0.45))) c.DrawEllipse(Ink, null, new Point(x * w, y * h), s, s);
+        }
+    }
+    static double Fall(double x) => x > 560 ? Math.Pow(x - 560, 2) / 8400 : 0;
+    static readonly IBrush Trail = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+        GradientStops = { new GradientStop(Color.FromArgb(0, 236, 235, 230), 0), new GradientStop(Color.FromArgb(92, 236, 235, 230), 0.3), new GradientStop(Color.FromArgb(92, 236, 235, 230), 0.7), new GradientStop(Color.FromArgb(0, 236, 235, 230), 1) } }.ToImmutable();
+    // Duas órbitas por trás do planeta do centro, cada uma com uma lua pequena que anda quando se troca de jogo.
+    void Path(DrawingContext c, double u, Point m)
+    {
+        foreach (var (rx, ry, alpha, from, turn) in new[] { (1720.0, 285.0, 1.0, 2.62, 0.16), (2250.0, 388.0, 0.6, -0.62, -0.1) })
+            using (c.PushOpacity(alpha))
+            using (c.PushTransform(Matrix.CreateRotation(-0.045) * Matrix.CreateTranslation(m.X, m.Y)))
+            {
+                c.DrawEllipse(null, new Pen(Trail, 2 * u), default, rx * u, ry * u);
+                double a = from + _pos * turn;
+                c.DrawEllipse(Gold, null, new Point(Math.Cos(a) * rx * u, Math.Sin(a) * ry * u), 6.5 * u, 6.5 * u);
+            }
+    }
+
+    FormattedText Info(Game g, double size, double max = 0, bool last = false) => Shell.Toast != "" ? Text(Shell.Toast, size, Ink, 400, max)
+        : Text(string.Join("   ·   ", new[] { g.Favorite ? "Favorito" : "", Played(g), Hours(g), last && Lasted(g) is { Length: > 0 } t ? "Última partida " + t : "", g.Installed ? "" : "Não instalado" }.Where(s => s != "")), size, Soft, 400, max);
 
     void Buttons(DrawingContext c, Game g, double x, double y, double u)
     {
@@ -216,12 +286,16 @@ public class Orbit : Panels
     }
 
     static readonly double[] Px = [0, 580, 882, 1140, 1358, 1544, 1700], Pd = [780, 300, 248, 204, 168, 136, 110], Po = [1, 1, 0.86, 0.68, 0.48, 0.3, 0];
-    void World(DrawingContext c, double w, double u, Point m, double o, int i, int n)
+    static (double X, double D, double Shown) Along(double o, int n)
     {
         double a = Math.Abs(o); int k = Math.Min(5, (int)a); double f = Math.Min(1, a - k);
         double At(double[] v) => v[k] + (v[k + 1] - v[k]) * f;
-        double x = At(Px), d = At(Pd) * u, y = x > 560 ? Math.Pow(x - 560, 2) / 8400 : 0;
-        double shown = At(Po) * (n > 3 ? Math.Clamp((n / 2.0 - a) * 1.5, 0, 1) : 1);
+        return (At(Px), At(Pd), At(Po) * (n > 3 ? Math.Clamp((n / 2.0 - a) * 1.5, 0, 1) : 1));
+    }
+    void World(DrawingContext c, double w, double u, Point m, double o, int i, int n)
+    {
+        var (x, d, shown) = Along(o, n);
+        d *= u; double y = Fall(x);
         var p = new Point(m.X + Math.Sign(o) * x * u, m.Y + y * u);
         if (p.X + d / 2 < 0 || p.X - d / 2 > w) return;
         Planet(c, _games[i], p, d / 2, shown);

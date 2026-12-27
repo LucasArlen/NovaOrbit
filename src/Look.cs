@@ -8,6 +8,7 @@ namespace NovaLauncher;
 public class Look
 {
     public int Style { get; set; }          // Cinema, Planetas, Palco
+    public int Info { get; set; } = 1;      // informações do jogo na Órbita: Mínimas, Essenciais, Completas
     public int Accent { get; set; }
     public int Art { get; set; }            // Viva, Suave, Escura
     public int Size { get; set; } = 1;      // capas da Biblioteca
@@ -31,6 +32,7 @@ public class Look
 // Ajustes: abrem por cima da tela e tudo muda ao vivo atrás deles.
 public abstract partial class View
 {
+    static readonly string[] Infos = ["Mínimas", "Essenciais", "Completas"];
     static readonly string[] Moons = ["Fases", "Órbitas", "Estrelas", "Parada"], Mice = ["Seta Nova", "Mini eclipse", "Do Windows"];
     static readonly string[] Visuals = ["Cinema", "Planetas", "Palco"], Arts = ["Viva", "Suave", "Escura"], Sizes = ["Pequenas", "Médias", "Grandes"], Sounds = ["Desligados", "Baixos", "Médios", "Altos"], Sharps = ["Leve", "Alta", "Máxima"], Pads = ["Automático", "Xbox", "PlayStation"], Musics = ["Desligada", "Baixa", "Média", "Alta"];
     static readonly (string Name, Color? Color)[] Accents =
@@ -87,8 +89,8 @@ public abstract partial class View
                 else all.Add(("Tamanho das capas", Sizes[Turn(k.Size, 0, 3)], d => k.Size = Turn(k.Size, d, 3)));
                 all.Add(("Cor de destaque", Accents[Turn(k.Accent, 0, Accents.Length)].Name, d => k.Accent = Turn(k.Accent, d, Accents.Length)));
                 all.Add(("Nome do jogo", k.Logo ? "Logo oficial" : "Texto", _ => k.Logo = !k.Logo));
+                if (this is Orbit) all.Add(("Informações do jogo", Infos[Turn(k.Info, 0, 3)], d => k.Info = Turn(k.Info, d, 3)));
                 all.Add(("Fonte", Fonts[Turn(k.Font, 0, Fonts.Length)].Name, d => k.Font = Turn(k.Font, d, Fonts.Length)));
-                all.Add(("Mouse", Mice[Turn(k.Mouse, 0, 3)], d => k.Mouse = Turn(k.Mouse, d, 3)));
                 if (Console) all.Add(("Dicas dos botões", k.Hints ? "Mostrar" : "Ocultar", _ => k.Hints = !k.Hints));
                 return new("Aparência", "\uE790", all);
             case 1:
@@ -112,6 +114,7 @@ public abstract partial class View
                 all.Add(("Música", Musics[Turn(k.Music, 0, 4)], d => k.Music = Turn(k.Music, d, 4)));
                 all.Add(("Vibração do controle", k.Rumble ? "Ligada" : "Desligada", _ => k.Rumble = !k.Rumble));
                 all.Add(("Botões", Pads[Turn(k.Pad, 0, 3)], d => k.Pad = Turn(k.Pad, d, 3)));
+                all.Add(("Mouse", Mice[Turn(k.Mouse, 0, 3)], d => k.Mouse = Turn(k.Mouse, d, 3)));
                 return new("Som e controle", "\uE767", all);
             default:
                 all.Add(("Iniciar com o Windows", Startup.Names[Startup.Now], d => Startup.Set(Turn(Startup.Now, d, 3))));

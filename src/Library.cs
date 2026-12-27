@@ -26,6 +26,7 @@ public class Game
     public bool Boxed => Serial != null || CoverUrl != null; // a capa é uma caixa de videogame
     public string[] Folders = [];
     public NovaSession? Nova;
+    public int Lasted; // segundos da última partida; 0 se não se sabe
     public string Key => Source.Key + ":" + Id;
 }
 
@@ -257,12 +258,19 @@ public static class Library
             Covers.Local(g);
             g.Favorite = stars.Contains(g.Key);
             g.Hidden = veiled.Contains(g.Key);
+            // Se a loja viu o jogo aberto depois disso, por fora do Nova, a última partida é outra e a duração não se sabe.
+            bool Latest(long end) => end >= g.LastPlayed - 900;
+            if (nova.TryGetValue(Plain(g.Name), out var n))
+            {
+                g.Nova = n;
+                if (Latest(new DateTimeOffset(n.Start).ToUnixTimeSeconds() + (long)n.Seconds)) g.Lasted = (int)n.Seconds;
+            }
             if (played.TryGetValue(g.Key, out var s))
             {
+                if (Latest(s.Start + s.Seconds)) g.Lasted = s.Seconds;
                 g.LastPlayed = Math.Max(g.LastPlayed, s.Start + s.Seconds);
                 g.Minutes = Math.Max(g.Minutes, s.Base + s.Seconds / 60);
             }
-            if (nova.TryGetValue(Plain(g.Name), out var n)) g.Nova = n;
         }
         return all.OrderByDescending(g => Math.Max(g.LastPlayed, g.Changed)).ToList();
     }

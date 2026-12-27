@@ -276,6 +276,21 @@ public partial class Shell
             Store.All.Look = keep; Store.All.Collections = sets; Close(); return;
         }
         // Os Ajustes: cada grupo, a volta completa de cada opção e o clique do mouse.
+        // Os três visuais com cada quantidade de informações, e os jogos em que falta algum dado.
+        if (Program.Args.Contains("--visuais"))
+        {
+            Look keep = Store.All.Look;
+            var some = new[] { Games.Find(g => g.Installed && g.Lasted >= 60), Games.Find(g => g.Installed && g.LastPlayed == 0) ?? Games.Find(g => g.Lasted < 60 && g.Installed), Games.Find(g => !g.Installed && g.LastPlayed > 0) };
+            for (int v = 0; v < 3; v++)
+                for (int k = 0; k < 3; k++)
+                    for (int i = 0; i < (k == 1 ? 3 : 1); i++)
+                    {
+                        if (some[i] is not { } g) continue;
+                        Store.All.Look = new Look { Style = v, Info = k }; Now.Refresh(); _orbit.Home(g.Key); await Task.Delay(1100);
+                        await Shot($"v{v}{k}{i}");
+                    }
+            Store.All.Look = keep; Close(); return;
+        }
         if (Program.Args.Contains("--ajustes"))
         {
             Look keep = Store.All.Look; var told = new List<string>(); Store.All.Look = new Look();
