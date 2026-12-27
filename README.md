@@ -51,7 +51,9 @@ Depois, abra **Ajustes → Nova → Recomendações**: o Nova confere o que pode
 
 A tela mostra os botões do controle em uso. Se ela errar, por exemplo com o DS4Windows, escolha em **Ajustes → Som e controle → Botões**.
 
-No teclado: setas, Enter, Esc, F1 (menu rápido), F2 (Ajustes) e F11 (troca entre console e desktop).
+No teclado: setas, Enter, Esc, F1 (menu rápido), F2 (Ajustes), F11 (troca entre console e desktop) e Ctrl+F (pesquisar).
+
+No modo desktop: botão direito na capa abre as opções, arrastar a capa até uma aba a coloca na coleção, e o botão Home do controle leva à Órbita.
 
 ## Jogos com launcher próprio
 

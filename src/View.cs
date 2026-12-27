@@ -10,7 +10,7 @@ using Avalonia.Threading;
 
 namespace NovaLauncher;
 
-public enum Act { Left, Right, Up, Down, Play, Back, Favorite, Previous, Next, Mode, Search, Menu, Look, PageUp, PageDown, Quick }
+public enum Act { Left, Right, Up, Down, Play, Back, Favorite, Previous, Next, Mode, Search, Menu, Look, PageUp, PageDown, Quick, Find, Home }
 
 // Conta os quadros de verdade, na hora em que são desenhados.
 class FrameProbe(Rect r) : ICustomDrawOperation
@@ -31,6 +31,7 @@ public abstract partial class View : Control
     protected static readonly IBrush Mist = Solid("#D2D3CF"); // texto de apoio por cima da arte
     protected static readonly IBrush Warn = Solid("#F0604D");
     protected static readonly IBrush Pill = new ImmutableSolidColorBrush(Color.FromArgb(38, 255, 255, 255));
+    protected static readonly IBrush Lit = new ImmutableSolidColorBrush(Color.FromArgb(26, 255, 255, 255)); // sob o mouse
     static readonly FontFamily Plain = new(Fonts[0].Family + ", Segoe UI Symbol");
     static string _letters = "";
     static FontFamily _face = FontFamily.Default;
@@ -109,8 +110,19 @@ public abstract partial class View : Control
     // 0 a 1 enquanto o eclipse se fecha; volta a 0 se a espera for cancelada.
     protected double Closing => Ease(_shut);
 
+    // --- reação ao mouse ---
+    // Cada desenho anota o que responde ao mouse; só se redesenha quando ele passa de uma coisa para outra.
+    readonly List<Rect> _warm = [];
+    Point? _mouse;
+    int _warmed = -1;
+    protected bool Warm(Rect r) { _warm.Add(r); return Shell.Seen && _mouse is { } p && r.Contains(p); }
+    public void Hover(Point? p) { _mouse = p; int at = p is { } q ? _warm.FindLastIndex(r => r.Contains(q)) : -1; if (at != _warmed) { _warmed = at; Kick(); } }
+    protected override void OnPointerMoved(Avalonia.Input.PointerEventArgs e) { base.OnPointerMoved(e); Hover(e.GetPosition(this)); }
+    protected override void OnPointerExited(Avalonia.Input.PointerEventArgs e) { base.OnPointerExited(e); Hover(null); }
+
     public override void Render(DrawingContext c)
     {
+        _warm.Clear();
         double w = Bounds.Width, h = Bounds.Height;
         Art.Frame++;
         if (_wrote != Letters) { _wrote = Letters; _texts.Clear(); _blocks.Clear(); }

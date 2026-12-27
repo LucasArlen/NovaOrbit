@@ -251,7 +251,7 @@ public abstract partial class Panels : View
         {
             var (text, on, act) = lines[i];
             var box = new Rect(x, y, wide, 40 * s);
-            if (i == _line) Choice(c, box, s);
+            if (i == _line) Choice(c, box, s); else if (Warm(box)) c.DrawRectangle(Lit, null, box, 10 * s, 10 * s);
             var t = Text(text, 15 * s, i == _line ? Ink : Soft, i == _line ? 600 : 400, wide - 60 * s);
             c.DrawText(t, new Point(x + 14 * s, box.Center.Y - t.Height / 2));
             // Coleção: um pequeno eclipse, cheio quando o jogo está nela.

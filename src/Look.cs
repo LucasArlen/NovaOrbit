@@ -227,7 +227,7 @@ public abstract partial class View
             int row = i;
             bool on = i == _option;
             var box = new Rect(x, top + i * step, wide, tall);
-            if (on) Choice(c, box, s);
+            if (on) Choice(c, box, s); else if (Warm(box)) c.DrawRectangle(Lit, null, box, 10 * s, 10 * s);
             void Do(int by) { _option = row; change(by); Refresh(); Shell.Tune(); }
             var t = Text(value, 15 * s, on || label != "" ? Ink : Soft, on ? 600 : 400);
             if (label == "") { c.DrawText(t, new Point(x + 14 * s, box.Center.Y - t.Height / 2)); _options.Add((box, () => Do(1))); continue; }

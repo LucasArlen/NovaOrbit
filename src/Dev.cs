@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Avalonia;
+using Avalonia.Input;
 using Avalonia.Media.Imaging;
 
 namespace NovaLauncher;
@@ -200,6 +201,44 @@ public partial class Shell
             await Go("sobe de novo e pesquisa", Act.Up); for (int i = 0; i < 20; i++) Send(Act.Right); await Go("pesquisa", Act.Play); await Go("B", Act.Back);
             await Go("sobe tudo", Act.Up, Act.Up, Act.Up); await Go("desce tudo", Act.Down, Act.Down, Act.Down); _shelf.Typed("zzz"); await Go("busca vazia, sobe", Act.Up); await Go("sobe", Act.Up); await Go("desce", Act.Down, Act.Down, Act.Down);
             File.WriteAllLines(prefix + "topo.txt", o); Close(); return;
+        }
+        // O desktop com um mouse de mentira, pelos mesmos eventos do verdadeiro.
+        if (Program.Args.Contains("--mesa"))
+        {
+            var o = new List<string>();
+            _seen = true;
+            var mouse = new Avalonia.Input.Pointer(77, PointerType.Mouse, true);
+            void Move(Point p, bool held = false) => _shelf.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, _shelf, mouse, _shelf, p, 0, new PointerPointProperties(held ? RawInputModifiers.LeftMouseButton : 0, PointerUpdateKind.Other), 0));
+            void Down(Point p, bool right = false, int times = 1) => _shelf.RaiseEvent(new PointerPressedEventArgs(_shelf, mouse, _shelf, p, 0, new PointerPointProperties(right ? RawInputModifiers.RightMouseButton : RawInputModifiers.LeftMouseButton, right ? PointerUpdateKind.RightButtonPressed : PointerUpdateKind.LeftButtonPressed), 0, times));
+            void Up(Point p) => _shelf.RaiseEvent(new PointerReleasedEventArgs(_shelf, mouse, _shelf, p, 0, new PointerPointProperties(0, PointerUpdateKind.LeftButtonReleased), 0, MouseButton.Left));
+            async Task Note_(string what) { await Task.Delay(450); o.Add($"{what,-28} {_shelf.Desktop} painel={Open.Paneled} atual={Now.Current?.Name} aviso='{Toast}' sets=[{string.Join(", ", Store.All.Collections.Select(c => c.Name + ":" + c.Games.Count))}] favoritos={Store.All.Favorites.Count}"); }
+            async Task Click(string what, string where, bool right = false) { await Task.Delay(60); Point p = _shelf.Where(where).Center; Move(p); Down(p, right); Up(p); await Note_(what); }
+            async Task Drag(string what, string from, string to, bool shot = false)
+            {
+                Point a = _shelf.Where(from).Center, b = _shelf.Where(to).Center;
+                Move(a); Down(a); await Task.Delay(120); a = _shelf.Where(from).Center;
+                Point q = a; for (int i = 1; i <= 30; i++) { b = _shelf.Where(to).Center; Move(q += (b - q) * (i / 30.0), true); await Task.Delay(16); }
+                if (shot) { await Task.Delay(400); await Shot("me_arrasta"); }
+                Up(b); await Note_(what);
+            }
+            try {
+            await Note_("inicio"); Move(_shelf.Where("2").Center); await Task.Delay(400); await Shot("me_passa");
+            await Click("clique na capa 1", "1"); await Click("botao direito na 3", "3", true); await Shot("me_direito"); Send(Act.Back); await Note_("Esc");
+            await Click("abre ordem", "ordem"); await Shot("me_menu"); await Click("por nome", "item1"); await Click("por horas", "item2"); await Click("loja 2", "item7"); await Shot("me_loja"); await Click("todas", "item5"); await Click("lista", "item4"); Send(Act.Back); await Note_("Esc fecha");
+            Move(_shelf.Where("3").Center); await Task.Delay(400); await Shot("me_lista"); await Click("clique na linha 4", "4"); await Click("direito na linha 5", "5", true); Send(Act.Back);
+            Send(Act.Find); await Note_("Ctrl+F"); foreach (char k in "cri") Now.Typed(k.ToString()); await Note_("digita cri"); await Shot("me_busca"); Send(Act.Back); await Note_("Esc limpa");
+            await Click("ordem", "ordem"); await Click("recentes", "item0"); await Click("capas", "item3"); Down(new Point(5, 5)); Up(new Point(5, 5)); await Note_("clique fora fecha");
+            await Drag("arrasta 1 para colecao", "1", "aba4", true); await Drag("de novo", "1", "aba4"); await Drag("para favoritos", "2", "aba2"); await Drag("solta no nada", "2", "5"); await Drag("para Todos, nao vale", "2", "aba0");
+            await Drag("para o mais", "2", "mais"); foreach (char k in "Nova") Now.Typed(k.ToString()); Send(Act.Play); await Note_("nome digitado");
+            ByPad = _padded = true; await Go_("controle: abas, ordem", Act.Up, Act.Right, Act.Right, Act.Right, Act.Right, Act.Right, Act.Right, Act.Right, Act.Right, Act.Right, Act.Right, Act.Right, Act.Right, Act.Left, Act.Play); await Go_("desce e escolhe", Act.Down, Act.Play); await Go_("vai as lojas", Act.Right); await Go_("B, B", Act.Back, Act.Back); ByPad = false;
+            async Task Go_(string what, params Act[] acts) { foreach (Act a in acts) { Send(a); await Task.Delay(60); } await Note_(what + " " + _shelf.Spot); }
+            Send(Act.Menu); await Task.Delay(100);
+            // Com o controle de mentira, o Home passa pela mesma leitura do verdadeiro.
+            if (Environment.GetEnvironmentVariable("NOVA_CONTROLE") is { Length: > 0 } fake) { _pad.Active.Set(); await Task.Delay(300); File.WriteAllText(fake, "1024"); await Task.Delay(120); File.WriteAllText(fake, "0"); o.Add("Home pelo controle"); } else Send(Act.Home);
+            await Task.Delay(500); o.Add($"Home: {(Now == _orbit ? "ORBITA" : "biblioteca")} console={_console} atual={Now.Current?.Name} painel={Open.Paneled}");
+            Send(Act.Home); await Task.Delay(500); o.Add($"Home na Orbita: menu rapido={_quick is { Open: true }}"); _quick?.Leave(); await Task.Delay(400);
+            } catch (Exception e) { o.Add("FALHOU " + e); }
+            File.WriteAllLines(prefix + "mesa.txt", o); Close(); return;
         }
         if (Program.Args.Contains("--botoes"))
         {

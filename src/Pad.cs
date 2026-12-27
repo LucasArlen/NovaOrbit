@@ -10,6 +10,7 @@ public class Pad(Action<Act> send)
     // A mesma leitura de sempre, mas que também informa o botão Home (0x400).
     [DllImport("xinput1_4.dll", EntryPoint = "#100")] static extern uint XInputGetState(uint index, out State s);
     const int Home = 0x400, Both = 0x20 | 0x10;
+    public static bool Guide => How is 0 or 1;
     static int How => Store.All.Look.Quick; // abre o menu rápido com: 0 os dois, 1 Home, 2 View + Menu, 3 nenhum
     static bool ByHome => How is 0 or 1;
     static bool ByBoth => How is 0 or 2;
@@ -206,7 +207,8 @@ public class Pad(Action<Act> send)
             if (!Mine()) { before = -1; held = null; Thread.Sleep(15); continue; }
             // Ao voltar para a janela, ignora o que já estava apertado.
             if (before < 0) { before = s.Buttons; held = Way(s); next = long.MaxValue; }
-            if (ByHome && (s.Buttons & Home) != 0 && (before & Home) == 0 || ByBoth && (s.Buttons & Both) == Both && (before & Both) != Both) send(Act.Quick);
+            if ((s.Buttons & Home) != 0 && (before & Home) == 0) send(Act.Home);
+            else if (ByBoth && (s.Buttons & Both) == Both && (before & Both) != Both) send(Act.Quick);
             else foreach (var (bit, act) in Buttons) if ((s.Buttons & bit) != 0 && (before & bit) == 0) send(act);
             before = s.Buttons;
             Act? dir = Way(s);

@@ -190,6 +190,8 @@ public partial class Shell : Window
             (Width, Height) = (int.Parse(fw), int.Parse(fh)); MinWidth = MinHeight = 0;
             WindowDecorations = WindowDecorations.None; ShowActivated = ShowInTaskbar = false;
             WindowStartupLocation = WindowStartupLocation.Manual; Position = new PixelPoint(-9000, -9000);
+            // Ao mostrar a janela, o Windows traz para a tela o que está fora dela. Aqui, todo lugar pedido vai 9000 para a esquerda.
+            Win32Properties.AddWndProcHookCallback(this, Outside);
         }
         _loading = Load();
         Mode(Program.Args.Contains("--console") || !Program.Args.Contains("--desktop") && Store.All.Console, false);
@@ -314,6 +316,7 @@ public partial class Shell : Window
     // O jogo se reiniciou sozinho: devolve a tela a ele, a não ser que a pessoa já esteja abrindo outra coisa.
     void Resumed() { if (!Waiting || _returning != null) Close(); }
 
+    public void Notice(string s) => Tell(s, 5);
     async void Tell(string s, int seconds, string retry = "")
     {
         int me = ++_toast;
@@ -355,6 +358,7 @@ public partial class Shell : Window
 
     // --- mouse ---
     bool _seen; Point? _spot;
+    public bool Seen => _seen;
     void Unseen() { if (!_seen) return; _seen = false; Aim(); }
     void Aim()
     {
@@ -367,12 +371,51 @@ public partial class Shell : Window
     public void Mode(bool console, bool save = true)
     {
         if (Content is View) { Now.Shutter(); Open.CloseImages(); }
+        if (console && !_console) Note();
         _console = console;
         _shelf.Console = console;
         Content = console ? _orbit : _shelf;
         WindowState = console && !_away ? WindowState.FullScreen : WindowState.Normal;
+        if (!console) Place();
         if (save && !_dev) { Store.All.Console = console; Store.Save(); }
     }
+
+    static nint Outside(nint h, uint m, nint w, nint l, ref bool handled)
+    {
+        const int X = 16, Flags = 32; // WINDOWPOS em 64 bits
+        if (m == 0x46 && (System.Runtime.InteropServices.Marshal.ReadInt32(l, Flags) & 2) == 0 && System.Runtime.InteropServices.Marshal.ReadInt32(l, X) is var x and > -5000)
+            System.Runtime.InteropServices.Marshal.WriteInt32(l, X, x - 9000);
+        return 0;
+    }
+
+    // --- a janela do desktop, no tamanho e no lugar em que ficou ---
+    (PixelPoint At, double W, double H)? _frame;
+    bool _placed, _wide;
+    bool Fixed => _away && !Program.Args.Contains("--janela") || _dev;
+    // Só vale o tamanho dela solta: cheia ou minimizada, fica o de antes.
+    void Track() { if (Content is View && !_console && WindowState != WindowState.Minimized) { _wide = WindowState == WindowState.Maximized; if (WindowState == WindowState.Normal && Width > 0) _frame = (Position, Width, Height); } }
+    void Note()
+    {
+        if (Fixed || !_placed) return;
+        Track();
+        if (_frame is { } f) { Store.All.Frame = FormattableString.Invariant($"{f.At.X},{f.At.Y},{f.W:0},{f.H:0},{(_wide ? 1 : 0)}"); Store.Save(); }
+    }
+    void Place()
+    {
+        if (_placed || Fixed) return;
+        _placed = true;
+        PositionChanged += (_, _) => Dispatcher.UIThread.Post(Track);
+        SizeChanged += (_, _) => Dispatcher.UIThread.Post(Track);
+        var v = Store.All.Frame?.Split(',').Select(p => int.TryParse(p, out int n) ? n : -1).ToArray();
+        if (v is not { Length: 5 } || v[2] < MinWidth || v[3] < MinHeight) return;
+        var at = new PixelPoint(v[0], v[1]);
+        // O monitor pode ter mudado: a barra de título precisa estar ao alcance.
+        bool near = Screens.All.Any(m => m.WorkingArea.Contains(new PixelPoint(at.X + (int)(v[2] * m.Scaling / 2), at.Y + (int)(16 * m.Scaling))));
+        (Width, Height) = (v[2], v[3]);
+        if (near) { WindowStartupLocation = WindowStartupLocation.Manual; Position = at; _frame = (at, v[2], v[3]); }
+        if (v[4] == 1) { _wide = true; WindowState = WindowState.Maximized; }
+    }
+    protected override void OnClosing(WindowClosingEventArgs e) { if (!_console) Note(); base.OnClosing(e); }
 
     public void Swap() { if (_console) { Now.Shutter(); Game? g = Now.Current; Content = Now == _orbit ? _shelf : _orbit; if (Now == _shelf) _shelf.Select(g); Now.Kick(); } }
 
@@ -725,6 +768,13 @@ public partial class Shell : Window
 
     void Obey(Act a)
     {
+        // O Home: no console, o menu rápido, se a pessoa o quiser ali; no desktop, a Órbita, no mesmo jogo.
+        if (a == Act.Home)
+        {
+            if (!_console) { string? key = Now.Current?.Key; _shelf.Calm(); Mode(true); if (key != null) _orbit.Home(key); }
+            else if (Pad.Guide) OpenQuick();
+            return;
+        }
         if (a == Act.Quick) { OpenQuick(); return; }
         if (Now.Styling) Now.StyleDo(a);
         else if (a == Act.Look) { if (!Open.Busy) Now.Style(); }
@@ -744,7 +794,7 @@ public partial class Shell : Window
         {
             Avalonia.Input.Key.Left => Act.Left, Avalonia.Input.Key.Right => Act.Right, Avalonia.Input.Key.Up => Act.Up, Avalonia.Input.Key.Down => Act.Down,
             Avalonia.Input.Key.PageUp => Act.PageUp, Avalonia.Input.Key.PageDown => Act.PageDown,
-            Avalonia.Input.Key.Enter => Act.Play, Avalonia.Input.Key.F11 => Act.Mode, Avalonia.Input.Key.F2 => Act.Look, Avalonia.Input.Key.F1 => Act.Quick, Avalonia.Input.Key.D when ctrl => Act.Favorite,
+            Avalonia.Input.Key.Enter => Act.Play, Avalonia.Input.Key.F11 => Act.Mode, Avalonia.Input.Key.F2 => Act.Look, Avalonia.Input.Key.F1 => Act.Quick, Avalonia.Input.Key.D when ctrl => Act.Favorite, Avalonia.Input.Key.F when ctrl => _console ? Act.Search : Act.Find,
             Avalonia.Input.Key.Escape => Act.Back, Avalonia.Input.Key.Apps => Act.Menu,
             Avalonia.Input.Key.Tab => Now == _orbit ? Act.Next : e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? Act.Previous : Act.Next,
             _ => null

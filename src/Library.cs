@@ -67,6 +67,9 @@ public class Settings
     public List<ManualGame> Manual { get; set; } = [];
     public List<Collection> Collections { get; set; } = [];
     public Look Look { get; set; } = new();
+    public int Sort { get; set; }       // a ordem da Biblioteca no desktop: Recentes, Nome, Horas
+    public bool Rows { get; set; }      // em lista, no desktop
+    public string? Frame { get; set; }  // a janela do desktop: x, y, largura, altura, maximizada
     public string? Grid { get; set; } // chave do SteamGridDB, cifrada pelo Windows
 }
 
