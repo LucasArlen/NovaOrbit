@@ -21,10 +21,10 @@ Todos os seus jogos num lugar só, feito para usar do sofá, com o controle. Esc
 | ![Planetas](docs/planetas.jpg) | ![Palco](docs/palco.jpg) |
 | **Biblioteca** | **Ajustes** |
 | ![Biblioteca](docs/biblioteca.jpg) | ![Ajustes](docs/ajustes.jpg) |
+| **Troféus** | **Descanso de tela** |
+| ![Troféus](docs/trofeus.jpg) | ![Descanso de tela](docs/descanso.jpg) |
 
 ![Abrindo um jogo](docs/abrindo.jpg)
-
-![Descanso de tela](docs/descanso.jpg)
 
 ## Requisitos
 
@@ -36,7 +36,7 @@ Todos os seus jogos num lugar só, feito para usar do sofá, com o controle. Esc
 
 ## Instalar
 
-Baixe o `NovaOrbit-Instalador.exe` em [Releases](https://github.com/LucasArlen/NovaLauncher/releases) e abra. Não pede permissão de administrador. Ele não tem assinatura digital, então o SmartScreen do Windows pode avisar: **Mais informações → Executar assim mesmo**.
+Baixe o `NovaOrbit-Instalador.exe` em [Releases](https://github.com/LucasArlen/NovaOrbit/releases) e abra. Não pede permissão de administrador. Ele não tem assinatura digital, então o SmartScreen do Windows pode avisar: **Mais informações → Executar assim mesmo**.
 
 Depois, abra **Ajustes → Nova → Recomendações**: o Nova confere o que pode atrapalhar no seu PC, como a Steam também responder ao botão Xbox, e mostra onde mudar.
 
@@ -86,3 +86,4 @@ Se algo sair errado no seu, abra uma issue contando o jogo, a loja e o que apare
 ## Privacidade
 
 Não há conta, anúncio nem coleta de dados. O Nova só usa a internet para buscar capas, logos e fundos nas lojas da Steam e da Microsoft, os desenhos dos troféus na Steam, no GameTDB e, se você quiser, no [SteamGridDB](https://www.steamgriddb.com), com a sua própria chave gratuita. Para isso, ele envia o nome ou o código do jogo. Favoritos, coleções e tempo de jogo ficam em `%APPDATA%\NovaOrbit`.
+
