@@ -124,6 +124,6 @@ Problemas e sugestões: [Issues](https://github.com/LucasArlen/NovaOrbit/issues)
 
 ## Licença
 
-Uso gratuito, com [licença própria](LICENSE). Venda, redistribuição e modificação não são permitidas. A versão 1.0.0 e o código publicado antes desta licença continuam sob a MIT. Componentes de terceiros: [Licencas.txt](instalador/Licencas.txt).
+Uso gratuito, com [licença própria](LICENSE). Venda, redistribuição e modificação não são permitidas. O código publicado antes dela, inclusive com o nome NovaLauncher, continua sob a MIT. Componentes de terceiros: [Licencas.txt](instalador/Licencas.txt).
 
 Projeto independente, sem vínculo com as lojas, os emuladores ou os estúdios citados. Nomes, capas e logos pertencem aos respectivos donos.
