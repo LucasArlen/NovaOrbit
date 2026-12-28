@@ -6,9 +6,10 @@ Todos os seus jogos num lugar só, feito para usar do sofá, com o controle. Esc
 
 ## O que ele faz
 
-- **Junta a biblioteca** da Steam, Epic Games, GOG, EA app, Ubisoft Connect, Xbox, emuladores (RPCS3 e shadPS4) e bibliotecas externas já instaladas no PC. O que faltar, você adiciona à mão.
+- **Junta a biblioteca** da Steam, Epic Games, GOG, EA app, Ubisoft Connect, Xbox, emuladores (RPCS3 e shadPS4) e bibliotecas externas já instaladas no PC. Os jogos da Steam e da Epic que não estão instalados também aparecem, prontos para instalar. O que faltar, você adiciona à mão.
 - **Abre e volta sem passar pela área de trabalho.** A capa vira um eclipse enquanto o jogo carrega; ao fechar, você cai de volta no Nova.
 - **Menu rápido dentro do jogo**, no botão Xbox (ou PS) ou apertando ⧉ e ☰ juntos: volume, desempenho, voltar para a Órbita, fechar o jogo ou suspender o PC. Fora do jogo, também troca entre console e desktop. Ele não injeta nada no jogo.
+- **Mostra o que está tocando** no Spotify, no YouTube pelo navegador e em outros players que falem com o Windows: uma cápsula ao lado do relógio, no modo console, e pausar, trocar de faixa ou de player pelo menu rápido. Sem login.
 - **Três visuais** (Cinema, Planetas e Palco), cor de destaque, fontes, sons, música, capas, logos e fundos trocáveis. A pasta de cada jogo abre pelas Opções.
 - **Coleções, favoritos, busca e jogos ocultos.**
 - **Troféus** dos jogos da Steam: quantos você já tem, a lista completa e um aviso no jogo quando você ganha um, sem conta nem chave. Quem conquista todos ganha o Eclipse Total, o prêmio do Nova.
@@ -23,8 +24,8 @@ Todos os seus jogos num lugar só, feito para usar do sofá, com o controle. Esc
 | ![Biblioteca](docs/biblioteca.jpg) | ![Ajustes](docs/ajustes.jpg) |
 | **Troféus** | **Descanso de tela** |
 | ![Troféus](docs/trofeus.jpg) | ![Descanso de tela](docs/descanso.jpg) |
-
-![Abrindo um jogo](docs/abrindo.jpg)
+| **Música no menu rápido** | **Abrindo um jogo** |
+| ![Música no menu rápido](docs/musica.jpg) | ![Abrindo um jogo](docs/abrindo.jpg) |
 
 ## Requisitos
 
@@ -65,6 +66,8 @@ Com o menu rápido aberto, o jogo fica pausado. Para um jogo online, que não de
 
 Ao abrir um jogo com outro ainda aberto, o Nova pergunta se deve fechar o anterior ou deixar os dois. Dá para fixar a resposta em **Ajustes → Nova → Ao abrir outro jogo**. Fechar pode fazer você perder o progresso que não foi salvo.
 
+Com algo tocando, o menu rápido ganha o item Música: A pausa, ▲ ▼ trocam a faixa e X troca de player quando há mais de um aberto.
+
 No teclado: setas, Enter, Esc, F1 (menu rápido), F2 (Ajustes), F5 (atualizar a biblioteca), F11 (troca entre console e desktop) e Ctrl+F (pesquisar).
 
 No modo desktop: botão direito na capa abre as opções, arrastar a capa até uma aba a coloca na coleção, e o botão Home do controle leva à Órbita.
@@ -77,13 +80,13 @@ Alguns jogos abrem antes o REDlauncher, o Rockstar Games Launcher ou o Ubisoft C
 
 O Nova nasceu e foi testado em um único PC (Windows 11, RTX 5070, controle de Xbox).
 
-- **Com jogos de verdade:** Steam, Xbox e jogos adicionados à mão.
-- **Só com dados simulados:** Epic Games, GOG, EA app, Ubisoft Connect, RPCS3, shadPS4, jogos abertos com mods, a passagem pelos launchers próprios, os controles de PlayStation e os volantes.
+- **Com jogos de verdade:** Steam, Xbox e jogos adicionados à mão. A música, com o Spotify e com o YouTube no Opera.
+- **Só com dados simulados:** abrir e instalar jogos da Epic Games (a lista da conta foi conferida com uma biblioteca de verdade), GOG, EA app, Ubisoft Connect, RPCS3, shadPS4, jogos abertos com mods, a passagem pelos launchers próprios, os controles de PlayStation e os volantes.
 - **Pode não funcionar:** o menu rápido sobre jogos em tela cheia exclusiva.
 
 Se algo sair errado no seu, abra uma issue contando o jogo, a loja e o que apareceu.
 
 ## Privacidade
 
-Não há conta, anúncio nem coleta de dados. O Nova só usa a internet para buscar capas, logos e fundos nas lojas da Steam e da Microsoft, os desenhos dos troféus na Steam, no GameTDB e, se você quiser, no [SteamGridDB](https://www.steamgriddb.com), com a sua própria chave gratuita. Para isso, ele envia o nome ou o código do jogo. Favoritos, coleções e tempo de jogo ficam em `%APPDATA%\NovaOrbit`.
+Não há conta, anúncio nem coleta de dados. O Nova só usa a internet para buscar capas, logos e fundos nas lojas da Steam, da Microsoft e da Epic, os desenhos dos troféus na Steam, capas no GameTDB e, se você quiser, no [SteamGridDB](https://www.steamgriddb.com), com a sua própria chave gratuita. Para isso, ele envia o nome ou o código do jogo. O que está tocando é lido do próprio Windows e não sai do PC. Favoritos, coleções e tempo de jogo ficam em `%APPDATA%\NovaOrbit`.
 
