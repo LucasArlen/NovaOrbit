@@ -14,12 +14,14 @@ Launcher de jogos para Windows que reúne a biblioteca de várias lojas e dos em
 - Jogos adicionados manualmente
 - Coleções, favoritos, busca, filtros e jogos ocultos
 - Progresso e tempo restante das instalações da Steam e da Epic
+- Aviso na abertura quando a loja está atualizando o jogo, com o progresso na Steam
 - Desinstalação aberta pela própria loja, nas Opções do jogo
 - Tempo de jogo e última partida
 
 ### Emuladores
-- PSP, Game Boy, PS1, PS2, GameCube, PS3 e PS4 em uma aba própria
+- PSP, Game Boy, Super Nintendo, Nintendo 64, PS1, PS2, GameCube, PS3, PS4 e Xbox 360 em uma aba própria
 - Download e configuração do emulador pelo projeto oficial, exceto no PS4; também é possível usar um que já está no PC
+- Emuladores externos, em uma órbita própria: o usuário adiciona um programa já instalado e define pasta, tipos de arquivo, comando, tela cheia e imagem
 - Escolha da pasta e extração de jogos compactados pelo controle
 - Menu do emulador dentro do menu rápido
 - Patches de PS3 e PS4, com nomes em português, escolhidos por jogo
@@ -27,7 +29,7 @@ Launcher de jogos para Windows que reúne a biblioteca de várias lojas e dos em
 - O Nova não baixa jogos, BIOS nem firmware. Os arquivos são do usuário
 
 ### Durante o jogo
-- Menu rápido pelo botão Xbox ou PS: volume, saída de som, música, foto e vídeo do jogo, janelas abertas, fechar o jogo e suspender o PC
+- Menu rápido pelo botão Xbox ou PS: volume, saída de som, música, foto e vídeo do jogo, janelas abertas, fechar o jogo, suspender e hibernar o PC
 - Troca entre as janelas abertas ao segurar o mesmo botão
 - Com o [Nova Pulse](https://github.com/LucasArlen/NovaPulse) 1.2 ou superior instalado: mostrar ou esconder o overlay, trocar o visual, o lugar e os detalhes pelo menu rápido
 - Pausa do jogo com o menu aberto, configurável por jogo
@@ -131,6 +133,18 @@ As origens marcadas com "Não" foram testadas apenas com dados simulados, assim 
 4. Em **Ajustes → Nova → Recomendações**, verifique as configurações do PC que podem interferir.
 
 Para atualizar, execute o instalador novo. Dados e ajustes são mantidos.
+
+## Hibernação
+
+No menu rápido, em **Energia → Hibernar**, o PC guarda tudo no disco e desliga. Dá para tirar da tomada, levar para outro lugar e continuar de onde parou. A opção só aparece quando o Windows permite hibernar.
+
+### Aviso aos extremamente paranoicos
+
+A hibernação realiza gravações no SSD, assim como instalar jogos, baixar arquivos e, pasmem, usar o computador.
+
+Caso isso seja uma preocupação, recomendamos utilizar a suspensão no cotidiano e reservar a hibernação para quando precisar desconectar o PC da tomada.
+
+Para preservar completamente a vida útil do SSD contra gravações, recomendamos mantê-lo na embalagem original.
 
 ## Controles
 
