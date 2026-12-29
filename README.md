@@ -24,7 +24,7 @@ Launcher de jogos para Windows que reúne a biblioteca de várias lojas e dos em
 - Emuladores externos, em uma órbita própria: o usuário adiciona um programa já instalado e define pasta, tipos de arquivo, comando, tela cheia e imagem
 - Escolha da pasta e extração de jogos compactados pelo controle, com o progresso no planeta do console
 - Menu do emulador dentro do menu rápido
-- Patches de PS3 e PS4, com nomes em português, escolhidos por jogo
+- Patches de PS3, PS4 e Xbox 360, escolhidos por jogo
 - Nitidez por console ou por jogo, e mods do emulador ligados ou desligados por jogo
 - O Nova não baixa jogos, BIOS nem firmware. Os arquivos são do usuário
 
@@ -52,6 +52,7 @@ Launcher de jogos para Windows que reúne a biblioteca de várias lojas e dos em
 - Controle como mouse, com teclado na tela, nos launchers e nas janelas do Windows
 - Velocidade do ponteiro configurável
 - Saída de som, HDR, Bluetooth e Wi-Fi nos Ajustes
+- Resolução, HDR, saída de som e modo lembrados para cada tela, ao trocar o monitor pela TV
 - Navegador de pastas próprio, com opção de mostrar as ocultas
 - Permanência na bandeja ao fechar, para abrir o Nova pelo botão Xbox ou PS
 
