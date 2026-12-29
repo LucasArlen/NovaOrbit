@@ -24,6 +24,7 @@ Launcher de jogos para Windows que reúne a biblioteca de várias lojas e dos em
 - Emuladores externos, em uma órbita própria: o usuário adiciona um programa já instalado e define pasta, tipos de arquivo, comando, tela cheia e imagem
 - Escolha da pasta e extração de jogos compactados pelo controle, com o progresso no planeta do console
 - Menu do emulador dentro do menu rápido
+- Ao fechar um jogo aberto pela aba, o Nova volta para ele, no planeta do console
 - Patches de PS3, PS4 e Xbox 360, escolhidos por jogo
 - Nitidez por console ou por jogo, e mods do emulador ligados ou desligados por jogo
 - O Nova não baixa jogos, BIOS nem firmware. Os arquivos são do usuário
@@ -109,8 +110,8 @@ Launcher de jogos para Windows que reúne a biblioteca de várias lojas e dos em
 | GOG | Sim | Não | Não |
 | EA app | Sim | Não | Não |
 | Ubisoft Connect | Sim | Não | Não |
-| PSP, Game Boy, PS2 e PS3 | Sim | Não | Sim |
-| PS1, GameCube e PS4 | Sim | Não | Não |
+| PSP, Game Boy, PS2, PS3 e Xbox 360 | Sim | Não | Sim |
+| Super Nintendo, Nintendo 64, PS1, GameCube e PS4 | Sim | Não | Não |
 | Adicionados manualmente | Sim | Não | Sim |
 
 As origens marcadas com "Não" foram testadas apenas com dados simulados, assim como os controles de PlayStation, os volantes e a abertura com mods. O desenvolvimento e os testes são feitos em um único PC (Windows 11, RTX 5070, controle de Xbox).
