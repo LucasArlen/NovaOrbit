@@ -1,6 +1,6 @@
 # Nova Orbit
 
-Launcher de jogos para Windows que reúne a biblioteca de várias lojas em uma interface para controle. Tem modo console, em tela cheia, e modo desktop, em janela.
+Launcher de jogos para Windows que reúne a biblioteca de várias lojas e dos emuladores em uma interface para controle. Tem modo console, em tela cheia, e modo desktop, em janela.
 
 **[Baixar a versão mais recente](https://github.com/LucasArlen/NovaOrbit/releases/latest)** · Windows 10 e 11 · Gratuito
 
@@ -13,22 +13,59 @@ Launcher de jogos para Windows que reúne a biblioteca de várias lojas em uma i
 - Jogos da Steam e da Epic ainda não instalados, com botão para instalar pela loja
 - Jogos adicionados manualmente
 - Coleções, favoritos, busca, filtros e jogos ocultos
+- Progresso e tempo restante das instalações da Steam e da Epic
+- Desinstalação aberta pela própria loja, nas Opções do jogo
 - Tempo de jogo e última partida
 
+### Emuladores
+- PSP, Game Boy, PS1, PS2, GameCube, PS3 e PS4 em uma aba própria
+- Download e configuração do emulador pelo projeto oficial, exceto no PS4; também é possível usar um que já está no PC
+- Escolha da pasta e extração de jogos compactados pelo controle
+- Menu do emulador dentro do menu rápido
+- Patches de PS3 e PS4, com nomes em português, escolhidos por jogo
+- Nitidez por console ou por jogo, e mods do emulador ligados ou desligados por jogo
+- O Nova não baixa jogos, BIOS nem firmware. Os arquivos são do usuário
+
 ### Durante o jogo
-- Menu rápido pelo botão Xbox ou PS: volume, música, desempenho, fechar o jogo e suspender o PC
+- Menu rápido pelo botão Xbox ou PS: volume, saída de som, música, foto e vídeo do jogo, janelas abertas, fechar o jogo e suspender o PC
+- Troca entre as janelas abertas ao segurar o mesmo botão
 - Pausa do jogo com o menu aberto, configurável por jogo
 - Interface fechada durante a partida; só um processo auxiliar continua ativo
 - Nenhuma injeção de código nos jogos
+
+### Mídia
+- Fotos e vídeos dos jogos feitos com o Nova, a Steam, a NVIDIA, o Windows e o OBS, separados por jogo
+- Reprodução dos vídeos na própria interface
+- Exclusão de capturas, sempre com confirmação e para a Lixeira
+- Capturas gerais e da área de trabalho ficam de fora por padrão
+
+### Cometas
+- Jogos grátis da Epic Games
+- Promoções da Steam: lista de desejos, mais vendidos, até R$ 20 e estilos parecidos com os mais jogados
+- Indicação de jogo que já foi grátis na Epic ou que está no PC Game Pass
+- Compra e resgate são feitos na loja
+
+### Uso pelo controle
+- Controle como mouse, com teclado na tela, nos launchers e nas janelas do Windows
+- Velocidade do ponteiro configurável
+- Saída de som, HDR, Bluetooth e Wi-Fi nos Ajustes
+- Navegador de pastas próprio, com opção de mostrar as ocultas
+- Permanência na bandeja ao fechar, para abrir o Nova pelo botão Xbox ou PS
 
 ### Troféus
 - Progresso e lista dos troféus dos jogos da Steam
 - Aviso na tela ao conquistar um troféu, com posição e tamanho configuráveis
 - Leitura local, sem conta nem chave
 
+### Avisos
+- Durante o jogo: bateria do controle acabando e vídeo salvo
+- No Nova: jogo que terminou de instalar, jogo grátis na Epic Games e versão nova do Nova Orbit
+- Cada aviso pode ser desligado nos Ajustes
+
 ### Música
 - Faixa atual ao lado do relógio, no modo console
 - Pausar, trocar de faixa e trocar de player pelo menu rápido
+- Tocar as playlists do Spotify pelo menu rápido, sem abrir a janela dele
 - Compatível com Spotify, YouTube no navegador e outros players que usam o painel de mídia do Windows
 
 ### Aparência
@@ -36,10 +73,12 @@ Launcher de jogos para Windows que reúne a biblioteca de várias lojas em uma i
 - Capas, logos e fundos personalizáveis, com artes das lojas, do SteamGridDB ou do PC
 - Ajuste da posição e do zoom da arte no visual Planetas
 - Cor de destaque, fontes, sons e descanso de tela
+- Dicas de uso na abertura dos jogos e no descanso de tela
 
 ### Outros
 - Abertura de jogos com mods: exe, bat, cmd, ps1, atalho ou perfil do me3
 - Navegação por volante
+- Símbolos dos botões no estilo Xbox, PlayStation ou Nintendo
 - Início com o Windows
 
 ## Capturas de tela
@@ -47,6 +86,8 @@ Launcher de jogos para Windows que reúne a biblioteca de várias lojas em uma i
 | Planetas | Palco |
 |---|---|
 | ![Planetas](docs/planetas.jpg) | ![Palco](docs/palco.jpg) |
+| **Emuladores** | **Cometas** |
+| ![Emuladores](docs/emuladores.jpg) | ![Cometas](docs/cometas.jpg) |
 | **Biblioteca** | **Ajustes** |
 | ![Biblioteca](docs/biblioteca.jpg) | ![Ajustes](docs/ajustes.jpg) |
 | **Troféus** | **Menu rápido** |
@@ -60,17 +101,19 @@ Launcher de jogos para Windows que reúne a biblioteca de várias lojas em uma i
 |---|:---:|:---:|---|
 | Steam | Sim | Sim | Sim |
 | Xbox | Sim | Não | Sim |
-| Epic Games | Sim | Sim | Só a lista da conta |
+| Epic Games | Sim | Sim | Sim |
 | GOG | Sim | Não | Não |
 | EA app | Sim | Não | Não |
 | Ubisoft Connect | Sim | Não | Não |
-| RPCS3 e shadPS4 | Sim | Não | Não |
+| PSP, Game Boy, PS2 e PS3 | Sim | Não | Sim |
+| PS1, GameCube e PS4 | Sim | Não | Não |
 | Adicionados manualmente | Sim | Não | Sim |
 
 As origens marcadas com "Não" foram testadas apenas com dados simulados, assim como os controles de PlayStation, os volantes e a abertura com mods. O desenvolvimento e os testes são feitos em um único PC (Windows 11, RTX 5070, controle de Xbox).
 
 **Limitações conhecidas**
 - O menu rápido pode não aparecer sobre jogos em tela cheia exclusiva.
+- Fotos e vídeos feitos pelo Nova são para jogos sem HDR. Com HDR ligado, as cores podem sair erradas.
 - Controles de PlayStation funcionam sem vibração na interface.
 - Pedidos de administrador do Windows só aceitam mouse ou teclado.
 
@@ -96,23 +139,28 @@ Para atualizar, execute o instalador novo. Dados e ajustes são mantidos.
 | Voltar | B | ○ | Esc |
 | Favoritar | X | □ | Ctrl+D |
 | Buscar | Y | △ | Ctrl+F |
-| Trocar de tela ou aba | LB / RB | L1 / R1 | Tab |
-| Virar a página | LT / RT | L2 / R2 | Page Up / Page Down |
+| Trocar de tela | LB / RB | L1 / R1 | Tab |
+| Trocar de coleção | LT / RT | L2 / R2 | Tab, na Biblioteca |
+| Virar a página | | | Page Up / Page Down |
 | Opções do jogo | ☰ | Options | Tecla de menu |
 | Ajustes | ⧉ | Create ou Share | F2 |
-| Posicionar a arte (Planetas) | R3 | R3 | F3 |
-| Menu rápido | Botão Xbox, ou ⧉ + ☰ | Botão PS, ou Create + Options | F1 |
-| Fechar o jogo | Segurar ⧉ + ☰ por 2 s | Segurar Create + Options por 2 s | |
+| Posicionar a arte (Planetas e Emuladores) | R3 | R3 | F3 |
+| Menu rápido | Botão Xbox | Botão PS | F1 |
+| Menu do emulador, durante o jogo | ⧉ + ☰ | Create + Options | |
 | Atualizar a biblioteca | | | F5 |
 | Alternar console e desktop | | | F11 |
 
-Se os símbolos dos botões estiverem errados, altere em **Ajustes → Som e controle → Símbolos dos botões**.
+Se os símbolos dos botões estiverem errados, altere em **Ajustes → Controle → Estilo dos botões**.
 
 ## Privacidade
 
 - Sem conta, anúncios ou coleta de dados.
 - A internet é usada para buscar imagens na Steam, Microsoft, Epic, GameTDB e, opcionalmente, no [SteamGridDB](https://www.steamgriddb.com) com a chave do usuário. São enviados apenas o nome ou o código do jogo.
-- Os dados ficam em `%APPDATA%\NovaOrbit`.
+- Uma vez por dia, o Nova consulta o GitHub para saber se há versão nova e a Epic Games para ver os jogos grátis. As duas consultas não levam nenhum dado do usuário e param quando o aviso é desligado.
+- Com a aba Cometas aberta, o Nova consulta a Steam, a Epic Games, o Xbox Game Pass e uma lista pública no GitHub. Para a lista de desejos, envia à Steam o número público do perfil. A aba pode ser desligada nos Ajustes.
+- Emuladores e patches são baixados dos projetos oficiais, somente quando o usuário pede.
+- As capturas ficam no PC e não são enviadas a lugar nenhum.
+- Os dados ficam em `%APPDATA%\NovaOrbit`. Ao desinstalar, a pasta dos emuladores, com os saves, é mantida.
 
 ## Suporte
 

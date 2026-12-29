@@ -37,8 +37,9 @@ Skia                   BSD 3-Clause  https://skia.org
 Simple Icons           CC0 1.0       https://github.com/simple-icons/simple-icons (símbolos das lojas; as marcas são de seus donos)
 HarfBuzz / HarfBuzzSharp  MIT        https://github.com/harfbuzz/harfbuzz
 ANGLE                  BSD 3-Clause  https://chromium.googlesource.com/angle/angle
+Fotos dos consoles     domínio público  https://commons.wikimedia.org/wiki/User:Evan-Amos (Evan-Amos)
 
-Steam, Epic Games, GOG, EA, Ubisoft, Xbox, PlayStation e os nomes e imagens dos jogos pertencem aos seus donos.
+Steam, Epic Games, GOG, EA, Ubisoft, Xbox, PlayStation, Nintendo, Spotify, os emuladores e os nomes e imagens dos jogos pertencem aos seus donos.
 O Nova Orbit não tem vínculo com eles.
 
 ================================================================
