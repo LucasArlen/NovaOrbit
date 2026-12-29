@@ -22,7 +22,7 @@ Launcher de jogos para Windows que reúne a biblioteca de várias lojas e dos em
 - PSP, Game Boy, Super Nintendo, Nintendo 64, PS1, PS2, GameCube, PS3, PS4 e Xbox 360 em uma aba própria
 - Download e configuração do emulador pelo projeto oficial, exceto no PS4; também é possível usar um que já está no PC
 - Emuladores externos, em uma órbita própria: o usuário adiciona um programa já instalado e define pasta, tipos de arquivo, comando, tela cheia e imagem
-- Escolha da pasta e extração de jogos compactados pelo controle
+- Escolha da pasta e extração de jogos compactados pelo controle, com o progresso no planeta do console
 - Menu do emulador dentro do menu rápido
 - Patches de PS3 e PS4, com nomes em português, escolhidos por jogo
 - Nitidez por console ou por jogo, e mods do emulador ligados ou desligados por jogo
