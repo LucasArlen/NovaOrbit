@@ -1,4 +1,4 @@
-# Nova Orbit
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-escuro.png"><img src="docs/logo-claro.png" alt="Nova Orbit" width="326"></picture></h1>
 
 Launcher de jogos para Windows que reúne a biblioteca de várias lojas e dos emuladores em uma interface para controle. Tem modo console, em tela cheia, e modo desktop, em janela.
 
