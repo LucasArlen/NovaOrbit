@@ -29,6 +29,7 @@ Launcher de jogos para Windows que reúne a biblioteca de várias lojas e dos em
 ### Durante o jogo
 - Menu rápido pelo botão Xbox ou PS: volume, saída de som, música, foto e vídeo do jogo, janelas abertas, fechar o jogo e suspender o PC
 - Troca entre as janelas abertas ao segurar o mesmo botão
+- Com o [Nova Pulse](https://github.com/LucasArlen/NovaPulse) 1.2 ou superior instalado: mostrar ou esconder o overlay, trocar o visual, o lugar e os detalhes pelo menu rápido
 - Pausa do jogo com o menu aberto, configurável por jogo
 - Interface fechada durante a partida; só um processo auxiliar continua ativo
 - Nenhuma injeção de código nos jogos
@@ -168,7 +169,7 @@ Problemas e sugestões: [Issues](https://github.com/LucasArlen/NovaOrbit/issues)
 
 ## Projeto relacionado
 
-[Nova Pulse](https://github.com/LucasArlen/NovaHud): overlay de desempenho. O menu rápido pode usar as cores e o formato dele.
+[Nova Pulse](https://github.com/LucasArlen/NovaPulse): overlay de desempenho. O menu rápido pode usar as cores e o formato dele.
 
 ## Licença
 
