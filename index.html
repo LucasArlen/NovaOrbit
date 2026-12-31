@@ -45,7 +45,7 @@ small{display:block;margin-top:16px;font-size:15px;color:var(--soft)}
 .pick button[aria-pressed=true]{background:#24272d;color:var(--ink)}
 .row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(24px,5vw,72px);align-items:center}
 .row+.row{margin-top:clamp(48px,7vw,96px)}
-.row:nth-child(even){grid-template-columns:minmax(0,8fr) minmax(0,5fr)}.row:nth-child(even) img{order:-1}
+.row:nth-child(even){grid-template-columns:minmax(0,8fr) minmax(0,5fr)}.row:nth-child(even)>:last-child{order:-1}
 .pulse,.me{background:var(--sup)}
 small.beta{max-width:56ch;margin:8px auto 0}
 .me .b{margin-top:28px}
@@ -58,7 +58,7 @@ ol b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
 ol li{color:var(--soft)}
 footer{border-top:1px solid #24272d;padding-block:26px;color:var(--soft);font-size:15px}
 footer div{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}
-@media(max-width:760px){.row,.row:nth-child(even),ol{grid-template-columns:minmax(0,1fr)}.row:nth-child(even) img{order:0}header nav a:not(:last-child){display:none}.b{width:100%}
+@media(max-width:760px){.row,.row:nth-child(even),ol{grid-template-columns:minmax(0,1fr)}.row:nth-child(even)>:last-child{order:0}header nav a:not(:last-child){display:none}.b{width:100%}
 .view{margin-inline:calc(-1*max(5vw,18px))}.view img{border-radius:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -72,27 +72,25 @@ footer div{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}
 <h1>O controle é onipotente.</h1>
 <p>Launcher de jogos que reúne suas lojas e seus emuladores em uma interface para controle.</p>
 <div class="go">
-<a class="b pc" href="https://github.com/LucasArlen/NovaOrbit/releases/latest/download/NovaOrbit-Instalador.exe">Baixar para Windows</a>
-<a class="b alt pc" href="https://github.com/LucasArlen/NovaOrbit/releases/download/v1.4.0-beta.7/NovaOrbit-Instalador.exe">Baixar a beta 1.4.0</a>
+<a class="b pc" href="https://github.com/LucasArlen/NovaOrbit/releases/download/v1.4.0-beta.7/NovaOrbit-Instalador.exe">Baixar a beta</a>
 <button class="b phone" id="send" type="button">Enviar link para o PC</button>
 </div>
 <small class="pc">Gratuito · Windows 10 e 11, 64 bits</small>
-<small class="pc beta">A beta está em desenvolvimento e pode ter falhas, mas é mais completa: traz o Perfil, a Jornada, as tier lists e a Galáxia.</small>
-<small class="phone" id="told" role="status">O Nova Orbit é para PC com Windows 10 ou 11. Gratuito.</small>
-<div class="view"><img src="img/planetas.jpg" width="1600" height="900" alt="Visual: Planetas"><div class="pick" role="group" aria-label="Visual"><button type="button" aria-pressed="true" data-i="planetas">Planetas</button><button type="button" aria-pressed="false" data-i="cinema">Cinema</button><button type="button" aria-pressed="false" data-i="palco">Palco</button></div></div>
+<small class="pc beta">Em desenvolvimento: pode ter falhas. O Nova avisa quando a versão final sair.</small>
+<small class="phone" id="told" role="status">Em beta, para PC com Windows 10 ou 11. Gratuito.</small>
+<div class="view"><img src="img/planetas.jpg" width="1600" height="900" alt="Visual: Planetas"><div class="pick" role="group" aria-label="Visual"><button type="button" aria-pressed="true" data-i="planetas">Planetas</button><button type="button" aria-pressed="false" data-i="cinema">Cinema</button><button type="button" aria-pressed="false" data-i="palco">Palco</button><button type="button" aria-pressed="false" data-i="eclipse">Eclipse</button></div></div>
 </section>
 </main>
 </div>
 <section class="band me" id="perfil"><div class="wrap"><h2>Sua história como jogador</h2><p>Organize os próximos jogos, acompanhe sua jornada, monte tier lists, descubra seu DNA gamer e compartilhe suas retrospectivas.</p>
 <div class="view"><img src="img/perfil.jpg" width="1600" height="900" loading="lazy" alt="Perfil: Perfil"><div class="pick" role="group" aria-label="Perfil"><button type="button" aria-pressed="true" data-i="perfil">Perfil</button><button type="button" aria-pressed="false" data-i="jornada">Jornada</button><button type="button" aria-pressed="false" data-i="tier-lists">Tier lists</button><button type="button" aria-pressed="false" data-i="dna">DNA</button><button type="button" aria-pressed="false" data-i="retrospectiva">Retrospectiva</button></div></div>
-<a class="b pc" href="https://github.com/LucasArlen/NovaOrbit/releases/download/v1.4.0-beta.7/NovaOrbit-Instalador.exe">Baixar a beta 1.4.0</a>
-<small>Por enquanto, só na beta. O Nova avisa quando a versão final sair.</small>
+<a class="b pc" href="https://github.com/LucasArlen/NovaOrbit/releases/download/v1.4.0-beta.7/NovaOrbit-Instalador.exe">Baixar a beta</a>
 </div></section>
 <div class="band"><div class="wrap">
-<section class="row"><div><h2>Uma biblioteca só</h2><p>Os jogos instalados entram sozinhos, com tempo de jogo, coleções e favoritos. Em grade ou, na beta, em galáxia.</p></div><div class="view"><img src="img/biblioteca.jpg" width="1600" height="900" loading="lazy" alt="Biblioteca: Grade"><div class="pick" role="group" aria-label="Biblioteca"><button type="button" aria-pressed="true" data-i="biblioteca">Grade</button><button type="button" aria-pressed="false" data-i="galaxia">Galáxia</button></div></div></section>
+<section class="row"><div><h2>Uma biblioteca só</h2><p>Os jogos instalados entram sozinhos, com tempo de jogo, coleções e favoritos. Em grade ou em galáxia.</p></div><div class="view"><img src="img/biblioteca.jpg" width="1600" height="900" loading="lazy" alt="Biblioteca: Grade"><div class="pick" role="group" aria-label="Biblioteca"><button type="button" aria-pressed="true" data-i="biblioteca">Grade</button><button type="button" aria-pressed="false" data-i="galaxia">Galáxia</button></div></div></section>
 <section class="row"><div><h2>Menu rápido</h2><p>O botão Xbox ou PS abre o menu por cima do jogo: volume, música, capturas, janelas abertas e energia.</p></div><img src="img/menu-rapido.jpg" width="1600" height="900" loading="lazy" alt="Menu rápido sobre um jogo"></section>
-<section class="row"><div><h2>Do Game Boy ao PS4</h2><p>O Nova baixa e configura os emuladores pelos projetos oficiais, exceto o de PS4. Jogos, BIOS e firmware são por sua conta.</p></div><img src="img/emuladores.jpg" width="1600" height="900" loading="lazy" alt="Aba Emuladores"></section>
-<section class="row"><div><h2>Promoções e jogos grátis</h2><p>Os grátis da Epic e as promoções da Steam, com aviso do que já foi grátis ou está no PC Game Pass.</p></div><img src="img/cometas.jpg" width="1600" height="900" loading="lazy" alt="Aba Cometas"></section>
+<section class="row"><div><h2>Do Game Boy ao PS4</h2><p>O Nova baixa e configura os emuladores pelos projetos oficiais, exceto o de PS4. Jogos, BIOS e firmware são por sua conta.</p></div><div class="view"><img src="img/emuladores.jpg" width="1600" height="900" loading="lazy" alt="Emuladores: Consoles"><div class="pick" role="group" aria-label="Emuladores"><button type="button" aria-pressed="true" data-i="emuladores">Consoles</button><button type="button" aria-pressed="false" data-i="emuladores-jogos">Jogos</button></div></div></section>
+<section class="row"><div><h2>Promoções e jogos grátis</h2><p>Os grátis da Epic e as promoções da Steam e da GOG, com aviso do que já foi grátis ou está no PC Game Pass. Quanto mais perto do planeta, menos tempo falta.</p></div><div class="view"><img src="img/cometas.jpg" width="1600" height="900" loading="lazy" alt="Cometas: Cometas"><div class="pick" role="group" aria-label="Cometas"><button type="button" aria-pressed="true" data-i="cometas">Cometas</button><button type="button" aria-pressed="false" data-i="cometas-lista">Lista</button></div></div></section>
 </div></div>
 <div class="band pulse" id="pulse"><div class="wrap"><section class="row"><div><img class="logo" src="img/pulse.png" width="652" height="180" loading="lazy" alt="Nova Pulse"><h2>FPS e desempenho na tela</h2><p>FPS, temperaturas e a causa provável das travadas. Funciona sozinho ou pelo menu rápido do Orbit. Testado em placa NVIDIA; em AMD e Intel, só com dados simulados.</p>
 <a class="b alt pc" href="https://github.com/LucasArlen/NovaPulse/releases/latest/download/NovaPulse-Instalador.exe">Baixar o Nova Pulse</a></div><img src="img/pulse-visuais.jpg" width="1404" height="640" loading="lazy" alt="Visuais do Nova Pulse"></section></div></div>
