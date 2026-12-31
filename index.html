@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova Orbit</title>
+<meta name="description" content="Launcher gratuito para Windows que reúne os jogos das suas lojas e dos emuladores em uma interface para controle.">
+<meta property="og:title" content="Nova Orbit">
+<meta property="og:description" content="Launcher de jogos gratuito para Windows, feito para o controle.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://lucasarlen.github.io/NovaOrbit/img/planetas.jpg">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="img/nova.ico">
+<style>
+:root{color-scheme:dark;--bg:#0b0c0e;--sup:#14161a;--ink:#f3f1ec;--soft:#b3b1ab;--gold:#f5b942}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,Roboto,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+.wrap{max-width:1200px;margin:auto;padding-inline:max(5vw,18px)}
+.band{padding-block:clamp(48px,7vw,96px)}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.12;margin:0 0 12px;letter-spacing:-.01em}
+p{margin:0;color:var(--soft);max-width:60ch}
+header{display:flex;justify-content:space-between;align-items:center;padding-block:22px}
+header img{width:132px}
+header nav{display:flex;gap:22px}
+header nav a,footer a{text-decoration:none;color:var(--soft);padding-block:10px}
+header nav a:hover,footer a:hover{color:var(--ink)}
+.hero{position:relative;text-align:center;padding-top:clamp(24px,4vw,56px)}
+.hero p{margin:18px auto 28px;font-size:19px;max-width:46ch}
+.go{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:26px;font-family:inherit;font-size:17px;font-weight:600;line-height:1;text-decoration:none;border:0;cursor:pointer;background:var(--gold);color:#17120a}
+.b:hover{background:#ffcb61}
+.b.alt{background:#24272d;color:var(--ink)}.b.alt:hover{background:#30343b}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+small{display:block;margin-top:16px;font-size:15px;color:var(--soft)}
+.phone{display:none}.cel .phone{display:inline-flex}.cel .pc{display:none}
+.cel small.phone{display:block}
+.view{margin-top:clamp(32px,4vw,52px)}
+.view img,.row img{width:100%;border-radius:14px;background:var(--sup)}
+.pick{display:flex;justify-content:center;gap:8px;margin-top:18px}
+.pick button{min-height:44px;padding:0 20px;border-radius:22px;border:0;background:none;color:var(--soft);font-family:inherit;font-size:16px;font-weight:600;line-height:1;cursor:pointer}
+.pick button[aria-pressed=true]{background:#24272d;color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(24px,5vw,72px);align-items:center}
+.row+.row{margin-top:clamp(48px,7vw,96px)}
+.row:nth-child(even){grid-template-columns:minmax(0,8fr) minmax(0,5fr)}.row:nth-child(even) img{order:-1}
+.pulse{background:var(--sup)}
+.pulse .logo{width:210px;margin-bottom:22px;background:none;border-radius:0}
+.pulse .b{margin-top:24px}
+ol{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+ol b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+ol li{color:var(--soft)}
+footer{border-top:1px solid #24272d;padding-block:26px;color:var(--soft);font-size:15px}
+footer div{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}
+@media(max-width:760px){.row,.row:nth-child(even),ol{grid-template-columns:minmax(0,1fr)}.row:nth-child(even) img{order:0}header nav a:first-child{display:none}.b{width:100%}
+.view{margin-inline:calc(-1*max(5vw,18px))}.view img{border-radius:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<script>if(!/Windows/i.test(navigator.userAgent))document.body.className='cel'</script>
+<div class="wrap">
+<header><img src="img/orbit.png" width="652" height="180" alt="Nova Orbit"><nav><a href="#pulse">Nova Pulse</a><a href="https://github.com/LucasArlen/NovaOrbit">GitHub</a></nav></header>
+<main>
+<section class="hero">
+<h1>O controle é onipotente.</h1>
+<p>Launcher de jogos que reúne suas lojas e seus emuladores em uma interface para controle.</p>
+<div class="go">
+<a class="b pc" href="https://github.com/LucasArlen/NovaOrbit/releases/latest/download/NovaOrbit-Instalador.exe">Baixar para Windows</a>
+<button class="b phone" id="send" type="button">Enviar link para o PC</button>
+</div>
+<small class="pc">Gratuito · Windows 10 e 11, 64 bits</small>
+<small class="phone" id="told" role="status">O Nova Orbit é para PC com Windows 10 ou 11. Gratuito.</small>
+<div class="view"><img id="shot" src="img/planetas.jpg" width="1600" height="900" alt="Nova Orbit no visual Planetas">
+<div class="pick" role="group" aria-label="Visual"><button type="button" aria-pressed="true">Planetas</button><button type="button" aria-pressed="false">Cinema</button><button type="button" aria-pressed="false">Palco</button></div></div>
+</section>
+</main>
+</div>
+<div class="band"><div class="wrap">
+<section class="row"><div><h2>Uma biblioteca só</h2><p>Os jogos instalados entram sozinhos, com tempo de jogo, coleções e favoritos.</p></div><img src="img/biblioteca.jpg" width="1600" height="900" loading="lazy" alt="Aba Biblioteca"></section>
+<section class="row"><div><h2>Do Game Boy ao PS4</h2><p>O Nova baixa e configura os emuladores pelos projetos oficiais, exceto o de PS4. Jogos, BIOS e firmware são por sua conta.</p></div><img src="img/emuladores.jpg" width="1600" height="900" loading="lazy" alt="Aba Emuladores"></section>
+<section class="row"><div><h2>Promoções e jogos grátis</h2><p>Os grátis da Epic e as promoções da Steam, com aviso do que já foi grátis ou está no PC Game Pass.</p></div><img src="img/cometas.jpg" width="1600" height="900" loading="lazy" alt="Aba Cometas"></section>
+</div></div>
+<div class="band pulse" id="pulse"><div class="wrap"><section class="row"><div><img class="logo" src="img/pulse.png" width="652" height="180" loading="lazy" alt="Nova Pulse"><h2>FPS e desempenho na tela</h2><p>FPS, temperaturas e a causa provável das travadas. Funciona sozinho ou pelo menu rápido do Orbit. Testado em placa NVIDIA; em AMD e Intel, só com dados simulados.</p>
+<a class="b alt pc" href="https://github.com/LucasArlen/NovaPulse/releases/latest/download/NovaPulse-Instalador.exe">Baixar o Nova Pulse</a></div><img src="img/pulse-visuais.jpg" width="1404" height="640" loading="lazy" alt="Visuais do Nova Pulse"></section></div></div>
+<div class="band"><div class="wrap"><h2>Instalação</h2>
+<ol><li><b>Baixe e abra o instalador</b>O Orbit não pede administrador. O Pulse pede, para ler o FPS.</li>
+<li><b>Se o Windows avisar</b>O instalador não tem assinatura digital, por isso o SmartScreen pode aparecer. Clique em Mais informações e em Executar assim mesmo.</li>
+<li><b>Para atualizar</b>Baixe de novo e instale por cima. Seus dados continuam.</li></ol></div></div>
+<footer><div class="wrap"><a href="https://github.com/LucasArlen/NovaOrbit/releases">Todas as versões</a><a href="https://github.com/LucasArlen/NovaOrbit/issues">Problemas e sugestões</a><span>Sem vínculo com as lojas e marcas citadas.</span></div></footer>
+<script>{
+const shot=document.getElementById('shot'),all=[...document.querySelectorAll('.pick button')];
+for(const b of all)b.onclick=()=>{for(const x of all)x.setAttribute('aria-pressed',x===b);shot.src='img/'+b.textContent.toLowerCase()+'.jpg';shot.alt='Nova Orbit no visual '+b.textContent};
+const told=document.getElementById('told'),url=location.href.split(/[?#]/)[0];
+document.getElementById('send').onclick=async()=>{
+try{if(navigator.share){await navigator.share({title:'Nova Orbit',url});return}
+await navigator.clipboard.writeText(url);told.textContent='Link copiado. Abra no PC.'}
+catch(e){if(e.name!=='AbortError')told.textContent='No PC, abra '+url}}
+}</script>
+</body>
+</html>
