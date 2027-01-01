@@ -2,7 +2,7 @@
 
 Launcher de jogos para Windows que reúne a biblioteca de várias lojas e dos emuladores em uma interface para controle. Tem modo console, em tela cheia, e modo desktop, em janela.
 
-**[Baixar a versão mais recente](https://github.com/LucasArlen/NovaOrbit/releases/latest)** · Windows 10 e 11 · Gratuito
+**[Baixar a versão mais recente](https://lucasarlen.github.io/NovaOrbit/)** · Windows 10 e 11 · Gratuito
 
 ![Órbita no visual Cinema](docs/cinema.jpg)
 
@@ -129,7 +129,7 @@ As origens marcadas com "Não" foram testadas apenas com dados simulados, assim 
 
 ## Instalação
 
-1. Baixe o `NovaOrbit-Instalador.exe` em [Releases](https://github.com/LucasArlen/NovaOrbit/releases/latest).
+1. Baixe o `NovaOrbit-Instalador.exe` na [página do Nova Orbit](https://lucasarlen.github.io/NovaOrbit/).
 2. Execute o instalador. Não é necessário ser administrador.
 3. Se o SmartScreen aparecer, clique em **Mais informações → Executar assim mesmo**. O instalador não tem assinatura digital.
 4. Em **Ajustes → Nova → Recomendações**, verifique as configurações do PC que podem interferir.
